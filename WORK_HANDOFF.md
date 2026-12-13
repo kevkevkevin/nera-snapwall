@@ -1,0 +1,68 @@
+# SnapWall work handoff
+
+## Current state
+
+- Functional single-event MVP implemented in this selected local folder.
+- Supabase is connected to `nwrrakbubrkoxyaihycb` (`nera-snapp-wall`, Tokyo). The user subsequently authorized setup after initially deferring it.
+- The live schema, private Storage bucket and Realtime publication were applied through the signed-in project dashboard because the Supabase connector lacks access to this organization. Remote SQL matches `supabase/schema.sql`; it was applied in the SQL editor, not through migration history.
+- Ignored `.env.local` has the project URL, publishable key, existing server secret key and generated stable rate-limit salt. Demo mode is disabled. No credential is embedded in browser code.
+- The designated administrator is provisioned in Auth and `admin_members`. Generated credentials are in ignored `.local/ADMIN_ACCESS.txt`; no email was sent. Public and anonymous Auth signups are disabled.
+- Local preview has persistent real uploads and all admin workflows. It is blocked in Vercel runtime.
+- Three HTML entry points: `index.html`, `camera.html`, `admin.html`.
+- Setup and deployment instructions are in `README.md`; `.env.example` contains all configuration names.
+
+## Architecture decisions
+
+- Vite multi-page frontend, framework-free JavaScript, locally bundled GSAP, QR generation, font and preview photos.
+- One Vercel catch-all Node API, shared with the local Vite middleware development server.
+- Supabase publishable client for Auth/Realtime; isolated service client in server modules only. Public configuration is runtime-loaded, so secrets never enter the Vite build.
+- Explicit `admin_members` authorization rather than user-editable metadata or mere authentication.
+- All bucket contents private. Only approved image URLs are served to public clients; pending previews require an admin request.
+- Canvas compression plus independent Sharp validation/re-encoding and metadata stripping.
+- Atomic service-only quota RPC; no security-definer functions. HMAC keys avoid storing raw IPs.
+- Upload finalization reads event configuration under row lock and verifies reset generation. Reset tombstones rows before Storage cleanup and is recoverable after a failed cleanup.
+- Realtime triggers authorized refetches. SSE in local mode; 10-second reconciliation in both modes.
+- The wall serializes incoming photos with GSAP and removes deleted photos from its queue. Up to 12 Polaroids are visible; the latest 500 approved moments are reconciled. Admin/export pagination includes all non-deleted rows.
+- Local preview inspiration images are explicitly marked and disappear after a real guest upload. They are never database records or exports.
+
+## Validation log — completed
+
+- `npm test`: **16/16 passed**, covering the HTTP backend, schema/RLS, quotas, moderation, resets, and production client/configuration.
+- `npm run build`: **passed**, producing all three HTML entry points and bundled assets in `dist/`.
+- `npm audit --json`: **zero known vulnerabilities** after installing patched pinned packages.
+- Real local server: wall, camera, admin and bundled photo asset returned HTTP 200. Requests for `.local/state.json`, server source and SQL source returned HTTP 403.
+- HTTPS server on a temporary test port: `camera.html` returned 200 with TLS certificate validation enabled using a scoped test CA. No system certificate trust was changed. This verifies TLS startup, not a physical phone's camera permissions.
+- Browser: admin sign-in, setting moderation, guest photo selection, confirmation, upload success, live showcase arrival, ZIP export completion feedback and sign-out were observed.
+- Browser: camera page visually inspected at a 390 × 844 mobile viewport. Temporary viewport override was reset.
+- Browser: corrected an intrinsic grid sizing bug that overflowed the 16:9 wall; layout bounds verified within the display area.
+- The browser download watcher stalled; a direct click subsequently produced the export completion notice without JavaScript errors. The downloaded archive file was not inspected through that watcher.
+- Fixed a Node 20 production-client initialization issue by adding an explicit server-side WebSocket transport; regression test passes.
+- One test guest photo (a bundled public inspiration photo) is retained in local preview to demonstrate the real upload path. Moderation was restored to its default disabled state after testing.
+- Development servers were stopped after QA. Start with `npm run dev` when continuing.
+
+## Remaining setup / verification
+
+1. Start locally with `npm run dev` and use the generated admin credentials.
+2. Deploy to Vercel and copy the server environment variables into that deployment; set the final public HTTPS URL so guests can reach the QR destination.
+3. Test camera permissions, switching and orientation on physical iOS and Android devices over trusted HTTPS.
+
+## Live Supabase validation — 2026-12-13
+
+- Confirmed the new project was healthy and initially had no app tables, buckets, Realtime tables, or Auth users.
+- Verified RLS on all four tables, private JPEG-only 4 MiB bucket, seeded event, and `events` / `photos` in `supabase_realtime`.
+- Verified browser INSERT privileges and server-only RPC execution are denied.
+- `scripts/smoke-supabase.mjs`: **passed** real Auth sign-in / admin membership, public access rejection, validated pending upload, private pending image access, signed admin preview, approval delivered over a public Realtime WebSocket, public wall state, and origin Storage deletion. Synthetic test files were removed and original event settings restored. Deleted metadata tombstones remain intentionally hidden by RLS.
+- The initial test exposed CDN caching of already-fetched signed URLs after source deletion. Uploads now set `cacheControl: '0'`; deletion checks use the Storage origin. CDN invalidation remains asynchronous and is documented in README.
+- `npm test`: **16/16 passed**; `npm run build`: **passed** after configuration.
+- Scanned built frontend assets for the actual server secret: absent. HTTP requests for `.env.local` and `.local/ADMIN_ACCESS.txt` return 403.
+- Browser wall reached its live connected state with no JavaScript errors.
+- Security advisor: **0 errors**, leaked-password-protection warning requires Pro or above. No billing or plan change was made. Remediation reference: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
+- One-time key entry used a nonce-protected loopback form, saved the credential without logging its value, then shut down. The clipboard was cleared.
+
+## Scope and constraints
+
+- Hosted Supabase Auth / Storage / Realtime integration is verified. Vercel deployment and physical cross-device camera testing still require a reachable trusted HTTPS origin.
+- ZIP export is generated in browser memory; use a desktop for large libraries.
+- Replaced branding objects are retained; periodically remove unused objects in Supabase Storage.
+- Reset keeps branding/settings, requires pause + typed confirmation, and leaves the wall paused.
+- This MVP has one event, with no guest authentication, billing, multi-event tenancy, retention scheduler or machine moderation.

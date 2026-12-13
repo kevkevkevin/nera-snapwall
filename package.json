@@ -1,0 +1,29 @@
+{
+  "name": "snapwall",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.18.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test --test-concurrency=1 tests/api.test.mjs tests/schema.test.mjs tests/production-client.test.mjs",
+    "test:db": "node --test tests/schema.test.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.109.0",
+    "dotenv": "16.5.0",
+    "fflate": "0.8.4",
+    "gsap": "3.13.0",
+    "qrcode": "1.5.4",
+    "sharp": "0.35.6",
+    "ws": "8.23.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.7",
+    "vite": "6.4.6"
+  }
+}

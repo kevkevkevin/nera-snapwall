@@ -1,0 +1,7 @@
+.local
+.cert
+.env
+.env.local
+.env.*.local
+tests
+WORK_HANDOFF.md
