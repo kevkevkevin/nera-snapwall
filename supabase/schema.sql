@@ -14,7 +14,7 @@ create table public.events (
   moderation boolean not null default false,
   paused boolean not null default false,
   animation text not null default 'float' check (animation in ('float','zoom','slide')),
-  accent text not null default '#c7eea3' check (accent ~ '^#[a-fA-F0-9]{6}$'),
+  accent text not null default '#f8ef2c' check (accent ~ '^#[a-fA-F0-9]{6}$'),
   logo_url text not null default '',
   background_url text not null default '',
   showcase_seconds integer not null default 5 check (showcase_seconds between 2 and 15),

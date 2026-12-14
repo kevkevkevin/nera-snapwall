@@ -7,7 +7,7 @@ export const defaultEvent = {
   moderation: false,
   paused: false,
   animation: 'float',
-  accent: '#c7eea3',
+  accent: '#f8ef2c',
   logo_url: '',
   background_url: '',
   showcase_seconds: 5,

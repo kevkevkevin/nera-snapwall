@@ -2,28 +2,28 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10140f"><meta name="description" content="Your people. Your moments. One live photo wall.">
-  <title>SnapWall — In the moment, together.</title>
+  <meta name="theme-color" content="#f8ef2c"><meta name="description" content="Nera live event photo wall.">
+  <title>Nera — Live Photo Wall</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/src/styles.css">
+  <link rel="stylesheet" href="/src/nera.css">
 </head>
-<body class="wall-page">
+<body class="wall-page nera-wall">
   <main class="wall-shell" id="wall">
     <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
     <header class="wall-header">
-      <a class="brand" href="/" aria-label="SnapWall home"><span class="brand-icon">✳</span>snapwall<span class="brand-dot">.</span></a>
-      <div class="event-tag"><span class="tiny-star">✦</span><span id="event-tag">The good times, together.</span></div>
+      <a class="brand" href="/" aria-label="Nera photo wall"><img id="event-logo" data-brand-logo src="/nera-logo.png" alt="Nera"></a>
+      <div class="wall-event"><span class="eyebrow">LIVE PHOTO WALL</span><h1 id="event-tag">The good times, together.</h1></div>
       <nav class="wall-nav" aria-label="Wall controls"><a href="/admin.html" class="icon-button" title="Event dashboard" aria-label="Event dashboard" data-icon="sliders"></a><button class="icon-button" id="fullscreen" title="Enter fullscreen" aria-label="Enter fullscreen" data-icon="expand"></button></nav>
     </header>
-    <section class="wall-heading">
-      <div><div class="eyebrow"><span class="live-dot"></span> A LITTLE MORE PRESENT. A LITTLE MORE TOGETHER.</div><h1>Every moment.<br>All of <em>us.</em><span class="heading-spark">✳</span></h1></div>
-      <div class="heading-note"><span class="hand-drawn">Good company.<br>Great memories.</span><p id="event-subtitle">One room. A thousand perspectives.</p></div>
-    </section>
     <section class="wall-content" aria-label="Live event photo wall">
-      <div class="collage-area"><div id="collage" class="collage"></div><div class="collage-empty" id="empty-wall" hidden><span>✳</span><h2>The first moment is yours.</h2><p>Scan the code. Make a memory.</p></div><div class="preview-label" id="preview-label" hidden>PREVIEW PHOTOS · YOUR MOMENTS GO HERE</div><div class="collage-caption"><span class="live-dot"></span><span id="collage-caption">A wall full of good energy.</span><span class="caption-line"></span><span id="photo-count">00 MOMENTS</span></div></div>
-      <aside class="join-card"><div class="join-top"><span class="eyebrow">YOU’RE PART OF THE PICTURE</span><span>↗</span></div><h2>Your moment.<br>The big screen.</h2><p>Scan. Snap. See yourself here.</p><a id="camera-link" href="/camera.html" aria-label="Open guest camera"><div class="qr-wrap"><canvas id="qr" aria-label="Scan to open the guest camera"></canvas><span class="qr-center">✳</span></div></a><div class="scan-note"><span data-icon="phone"></span><span>No app. Just your camera.</span></div><div class="join-rule"></div><span class="hashtag" id="event-hashtag">#MadeOfMoments</span></aside>
+      <div class="collage-area">
+        <div id="collage" class="collage"></div>
+        <div class="collage-empty" id="empty-wall" hidden><div class="empty-photo-stack" aria-hidden="true"><span></span><span data-icon="image"></span><span></span></div><h2>Every moment belongs here.</h2><p>Shared photos will appear automatically.</p></div>
+        <div class="preview-label" id="preview-label" hidden>PREVIEW PHOTOS · YOUR MOMENTS GO HERE</div>
+      </div>
     </section>
-    <footer class="wall-footer"><div class="connection"><span class="live-dot" id="connection-dot"></span><span id="connection-label">Connecting to the wall</span><span id="mode-badge" class="mode-badge" hidden>LOCAL PREVIEW</span></div><span class="footer-message" id="wall-message">A moment lasts a second. A memory stays.</span><div class="event-branding"><img id="event-logo" hidden alt="Event logo"><span>MADE TO BE SHARED <span class="tiny-star">✦</span></span></div></footer>
+    <footer class="wall-footer"><div class="connection"><span class="live-dot" id="connection-dot"></span><span id="connection-label">Connecting to the wall</span><span id="mode-badge" class="mode-badge" hidden>LOCAL PREVIEW</span></div><span id="event-subtitle" class="wall-subtitle">One room. A thousand perspectives.</span><span id="collage-caption" class="sr-only" aria-live="polite">A wall full of good energy.</span><div class="wall-meta"><span id="event-hashtag">#MadeOfMoments</span><span id="photo-count">00 MOMENTS</span></div><span id="wall-message" hidden></span></footer>
     <div class="showcase-overlay" id="showcase" hidden><div class="showcase-glow"></div><div class="showcase-label"><span class="live-dot"></span> FRESH FROM THE ROOM</div><figure class="showcase-polaroid"><img id="showcase-image" alt="New guest photo"><figcaption>A little moment. A big memory. <span>♡</span></figcaption></figure><span class="showcase-bottom">YOU LOOK GOOD UP HERE.</span></div>
   </main>
   <div id="toast" class="toast" role="status" hidden></div>

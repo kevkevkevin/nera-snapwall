@@ -11,11 +11,12 @@
 - The designated administrator is provisioned in Auth and `admin_members`. Generated credentials are in ignored `.local/ADMIN_ACCESS.txt`; no email was sent. Public and anonymous Auth signups are disabled.
 - Local preview has persistent real uploads and all admin workflows. It is blocked in Vercel runtime.
 - Three HTML entry points: `index.html`, `camera.html`, `admin.html`.
+- Nera branding uses the owner's exact transparent logo, primary `#f8ef2c` and secondary/button `#131422`. The display has no QR or guest camera link; contributions use the separately shared `/camera.html` URL. Link sharing is not authentication.
 - Setup and deployment instructions are in `README.md`; `.env.example` contains all configuration names.
 
 ## Architecture decisions
 
-- Vite multi-page frontend, framework-free JavaScript, locally bundled GSAP, QR generation, font and preview photos.
+- Vite multi-page frontend, framework-free JavaScript, locally bundled GSAP, font and preview photos. QR generation and its dependency were removed at the owner's request.
 - One Vercel catch-all Node API, shared with the local Vite middleware development server.
 - Supabase publishable client for Auth/Realtime; isolated service client in server modules only. Public configuration is runtime-loaded, so secrets never enter the Vite build.
 - Explicit `admin_members` authorization rather than user-editable metadata or mere authentication.
@@ -45,7 +46,7 @@
 ## Remaining setup / verification
 
 1. Start locally with `npm run dev` and use the generated admin credentials.
-2. Open https://nera-snapwall.vercel.app/ on the display and scan its QR code on a phone.
+2. Open https://nera-snapwall.vercel.app/ on the display and privately share https://nera-snapwall.vercel.app/camera.html with selected contributors.
 3. Test camera permissions, switching and orientation on physical iOS and Android devices over trusted HTTPS.
 
 ## Live Supabase validation — 2026-12-13
@@ -81,3 +82,12 @@
 - Browser verification: wall is live, QR link is exactly `https://nera-snapwall.vercel.app/camera.html`, and the camera page loads the event branding and Enable camera button with no JavaScript errors. Camera permissions policy allows same-origin access. Physical camera hardware was not activated by the agent.
 - Public config contains the correct production URL and no server key. Private environment and local credential paths return 404 in production.
 - Supabase Dashboard session expired during optional Auth redirect configuration. Password sign-in does not use those redirects; the production API base URL and QR destination are configured independently.
+
+## Nera branding and expanded wall — 2026-12-14
+
+- Bundled the supplied 350 × 95 transparent PNG unchanged. All three pages use it by default; admin custom logos still override it.
+- Applied yellow `#f8ef2c` and navy `#131422` across the wall, camera and admin interfaces. Updated the live event accent to yellow while preserving photos and operational settings.
+- Removed the public QR/sidebar, camera invitation and QR generation package. The camera remains at `/camera.html` for direct sharing; no guest authentication was added.
+- Replaced the display hero/sidebar with a full-width collage and compact header/footer. Reduced Polaroid rotation and adapted grid density for up to 12 visible photos. Upload queues, moderation, Realtime and admin controls remain intact.
+- `npm run build`: **passed**. `npm test`: **18/18 passed**.
+- Browser QA: exact logo loaded, no QR or camera link on the display, no vertical overflow at 1280 × 720, collage stage 617 px high (about 86% of the screen). Mobile camera branding checked at 390 × 844, with navy primary buttons. Temporary viewport override was reset.

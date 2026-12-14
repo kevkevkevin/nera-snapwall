@@ -1,5 +1,4 @@
 import gsap from 'gsap';
-import QRCode from 'qrcode';
 import { $, api, init, subscribe, applyBrand, toast } from './shared.js';
 
 const samples = [
@@ -18,9 +17,8 @@ function status(ok) {
 function brand() {
   applyBrand(event);
   $('#event-tag').textContent = event.name; $('#event-subtitle').textContent = event.subtitle; $('#event-hashtag').textContent = event.hashtag;
-  $('#event-logo').hidden = !event.logo_url;
-  if (event.logo_url) $('#event-logo').src = event.logo_url;
-  $('#wall').style.backgroundImage = event.background_url ? `linear-gradient(90deg,rgba(12,18,12,.92),rgba(12,18,12,.75)),url("${event.background_url}")` : '';
+  $('#wall').style.backgroundImage = event.background_url ? `linear-gradient(90deg,rgba(19,20,34,.8),rgba(19,20,34,.65)),url("${event.background_url}")` : '';
+  $('#wall').classList.toggle('has-custom-background', !!event.background_url);
   $('#wall-message').textContent = event.paused ? 'Taking a little breather. Be right back.' : 'A moment lasts a second. A memory stays.';
   status(connected);
 }
@@ -43,7 +41,7 @@ function render() {
       if (initialized && !reducedMotion) gsap.fromTo(el, { opacity: 0, y: 24, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .7, clearProps: 'transform,opacity' });
     }
     if (el.firstElementChild.getAttribute('src') !== photo.url) el.firstElementChild.src = photo.url;
-    el.style.setProperty('--rotation', `${[-8, 5, -4, 7, -6, 3, -3, 6, -5, 4, -7, 2][i % 12]}deg`);
+    el.style.setProperty('--rotation', `${[-3, 2, -2, 3, -1, 2, -2, 3, -3, 2, -1, 1][i % 12]}deg`);
     el.style.setProperty('--i', i); collage.append(el); old.delete(photo.id);
   });
   for (const el of old.values()) el.remove();
@@ -102,9 +100,6 @@ $('#fullscreen').onclick = async () => {
 document.addEventListener('fullscreenchange', () => $('#fullscreen').setAttribute('aria-label', document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen'));
 async function boot() { try {
   config = await init(); $('#mode-badge').hidden = config.mode !== 'demo';
-  const cameraUrl = new URL('camera.html', config.publicUrl || location.origin + '/').href;
-  $('#camera-link').href = cameraUrl;
-  await QRCode.toCanvas($('#qr'), cameraUrl, { width: 256, margin: 2, errorCorrectionLevel: 'H', color: { dark: '#142014', light: '#ffffff' } });
   await refresh(); const unsubscribe = subscribe(refresh, status); window.addEventListener('pagehide', unsubscribe);
 } catch (error) { status(false); toast(error.message, true); } }
 boot();

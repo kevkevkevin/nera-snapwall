@@ -1,22 +1,22 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#10140f"><title>SnapWall — Your moment</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/src/styles.css"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f8ef2c"><title>Nera — Your moment</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/src/styles.css"><link rel="stylesheet" href="/src/nera.css"></head>
 <body class="camera-page">
   <main class="camera-shell">
-    <header class="mobile-header"><a class="brand" href="/"><span class="brand-icon">✳</span>snapwall<span class="brand-dot">.</span></a><span class="small-tag">MAKE A MEMORY</span></header>
+    <header class="mobile-header"><a class="brand" href="/"><img data-brand-logo src="/nera-logo.png" alt="Nera"></a><span class="small-tag">MAKE A MEMORY</span></header>
     <div class="camera-heading"><div class="eyebrow" id="camera-event">YOU’RE PART OF THE PICTURE</div><h1>Your moment<br>starts <em>here.</em></h1><p>One photo. Straight to the big screen.</p></div>
     <div class="camera-status" id="camera-status" role="status" hidden></div>
     <section class="camera-view" id="camera-view" aria-label="Camera preview">
       <video id="video" autoplay muted playsinline></video><div class="viewfinder-corner c1"></div><div class="viewfinder-corner c2"></div><div class="viewfinder-corner c3"></div><div class="viewfinder-corner c4"></div>
-      <div class="camera-placeholder" id="camera-placeholder"><span class="camera-symbol" data-icon="camera"></span><h2>A little camera time.</h2><p>Allow camera access to find your good side.</p><button class="button button-lime" id="start-camera">Enable camera</button></div>
+      <div class="camera-placeholder" id="camera-placeholder"><span class="camera-symbol" data-icon="camera"></span><h2>A little camera time.</h2><p>Allow camera access to find your good side.</p><button class="button button-primary" id="start-camera">Enable camera</button></div>
       <div class="camera-live" id="camera-live" hidden><span class="live-dot"></span> LIVE PREVIEW</div><div class="camera-flash" id="flash"></div>
     </section>
     <div class="capture-controls"><label class="round-button" title="Choose a photo" aria-label="Choose a photo"><span data-icon="image"></span><input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp" hidden></label><button id="capture" class="capture-button" disabled aria-label="Take photo"><span></span></button><button class="round-button" id="switch-camera" disabled aria-label="Switch front or rear camera" data-icon="switch"></button></div>
     <p class="camera-footnote">Be yourself. That’s the best part.<br><span>By sharing, you agree to display this photo at the event.</span></p>
     <a class="text-link" href="/">See the photo wall</a>
   </main>
-  <dialog id="confirm-dialog" class="photo-dialog"><div class="dialog-inner"><span class="eyebrow">LOOKING GOOD</span><h2>Ready for your<br>big-screen moment?</h2><img id="captured-image" alt="Your captured photo"><div id="upload-state" role="status" hidden><div class="progress-track"><div id="upload-progress"></div></div><p id="upload-label">Preparing your moment…</p></div><p class="form-error" id="upload-error" role="alert" hidden></p><div class="dialog-actions"><button id="retake" class="button button-quiet">Retake</button><button id="confirm-upload" class="button button-lime">Share my moment <span data-icon="sparkles"></span></button></div></div></dialog>
-  <dialog id="success-dialog" class="photo-dialog success-dialog"><div class="dialog-inner"><span class="success-mark">✓</span><span class="eyebrow">MOMENT SHARED</span><h2>You’re part<br>of the <em>wall.</em></h2><p id="success-message">Eyes up! Your photo is headed to the big screen.</p><button id="take-another" class="button button-lime">Take another photo</button><a class="text-link" href="/">See the wall</a></div></dialog>
+  <dialog id="confirm-dialog" class="photo-dialog"><div class="dialog-inner"><span class="eyebrow">LOOKING GOOD</span><h2>Ready for your<br>big-screen moment?</h2><img id="captured-image" alt="Your captured photo"><div id="upload-state" role="status" hidden><div class="progress-track"><div id="upload-progress"></div></div><p id="upload-label">Preparing your moment…</p></div><p class="form-error" id="upload-error" role="alert" hidden></p><div class="dialog-actions"><button id="retake" class="button button-quiet">Retake</button><button id="confirm-upload" class="button button-primary">Share my moment <span data-icon="sparkles"></span></button></div></div></dialog>
+  <dialog id="success-dialog" class="photo-dialog success-dialog"><div class="dialog-inner"><span class="success-mark">✓</span><span class="eyebrow">MOMENT SHARED</span><h2>You’re part<br>of the <em>wall.</em></h2><p id="success-message">Eyes up! Your photo is headed to the big screen.</p><button id="take-another" class="button button-primary">Take another photo</button><a class="text-link" href="/">See the wall</a></div></dialog>
   <div id="toast" class="toast" role="status" hidden></div><script type="module" src="/src/camera.js"></script>
 </body>
 </html>

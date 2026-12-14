@@ -20,8 +20,8 @@ function updateStats() {
   $('#pause-wall [data-icon]').innerHTML = icon(event.paused ? 'play' : 'pause');
   $('#admin-wall-status').textContent = event.paused ? 'Submissions paused' : 'Wall is live';
   $('.stat-live .live-dot').classList.toggle('offline', event.paused);
-  $('#logo-status').textContent = event.logo_url ? 'Custom logo active' : 'No custom logo';
-  $('#background-status').textContent = event.background_url ? 'Custom background active' : 'Cinematic default';
+  $('#logo-status').textContent = event.logo_url ? 'Custom logo active' : 'Nera logo';
+  $('#background-status').textContent = event.background_url ? 'Custom background active' : 'Nera yellow';
 }
 function renderPhotos() {
   const visible = photos.filter(p => filter === 'all' || p.status === filter);

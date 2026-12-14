@@ -1,6 +1,6 @@
 # SnapWall
 
-A working live-event photo wall: guests scan the display QR, capture or choose a photo, confirm it, and see it arrive on the big screen before settling into a Polaroid collage.
+A working live-event photo wall branded for Nera: selected guests open a shared camera link, capture or choose a photo, confirm it, and see it arrive on the big screen before settling into a Polaroid collage.
 
 Built with HTML, CSS, JavaScript, GSAP, Canvas, Supabase Auth / Database / Realtime / private Storage, and a Vercel Node API. No guest accounts are required.
 
@@ -10,7 +10,11 @@ Built with HTML, CSS, JavaScript, GSAP, Canvas, Supabase Auth / Database / Realt
 - Guest camera: https://nera-snapwall.vercel.app/camera.html
 - Admin: https://nera-snapwall.vercel.app/admin.html
 
-Open the wall on the event display and scan its QR code from a phone. Allow camera access, capture a photo, then confirm it. HTTPS, production API routing, private uploads, moderation and Realtime have been verified. Physical iOS/Android camera switching and permissions should be checked on the event's actual devices.
+Open the wall on the event display and privately share the guest camera URL with the people you want to contribute. The wall has no QR code or public camera invitation. The camera link is not an access credential: anyone who receives or discovers it can submit, and recipients can forward it. Use moderation and pause controls as needed.
+
+On a phone, open the shared HTTPS camera URL, allow camera access, capture a photo, then confirm it. HTTPS, production API routing, private uploads, moderation and Realtime have been verified. Physical iOS/Android camera switching and permissions should be checked on the event's actual devices.
+
+The supplied Nera logo is bundled at `public/nera-logo.png`. The default primary color is `#f8ef2c`; buttons and secondary surfaces use `#131422`. A compact header/footer leaves nearly the entire display for the collage. Shared brand overrides live in `src/nera.css`; admin logo/background customization remains available.
 
 The Supabase server key and rate-limit salt are stored in Vercel as non-revealable Secret variables scoped to Production. Preview deployments do not receive those credentials.
 
@@ -74,7 +78,7 @@ The frontend receives only the project URL and publishable key from `/api/config
 
 Browsers permit camera access on `localhost` or a trusted HTTPS origin. A phone visiting an ordinary HTTP LAN IP is not a secure context. Opening the wall on a laptop's `localhost` does not make it reachable from a phone.
 
-For actual event or cross-device tests, deploy a Vercel preview over HTTPS and set `PUBLIC_APP_URL` to that exact reachable origin. Scan its QR code on the phone. Alternatively, use a trusted HTTPS tunnel to the local server and set `PUBLIC_APP_URL` to the tunnel URL. Restart after changing the URL. Use a tunnel only for the duration of testing, and change the local admin password before exposing preview mode.
+For actual event or cross-device tests, deploy a Vercel preview over HTTPS and set `PUBLIC_APP_URL` to that exact reachable origin. Open its `/camera.html` link on the phone. Alternatively, use a trusted HTTPS tunnel to the local server and set `PUBLIC_APP_URL` to the tunnel URL. Restart after changing the URL. Use a tunnel only for the duration of testing, and change the local admin password before exposing preview mode.
 
 For LAN-only development with [mkcert](https://github.com/FiloSottile/mkcert), install its local CA on each test device, then create a certificate for the host's actual LAN IP:
 
@@ -94,7 +98,7 @@ The guest page provides a photo-picker fallback when camera access is unavailabl
 2. Use the included `vercel.json`: build command `npm run build`, output `dist`, Node serverless API `api/snapwall.js`, with explicit rewrites for every `/api/*` path, including nested admin routes. Use a supported Node 22 runtime.
 3. Add the production variables above to the correct Vercel environment. Set `DEMO_MODE=false`. Add no `DEMO_ADMIN_PASSWORD` in production.
 4. Deploy and set `PUBLIC_APP_URL` to the final HTTPS URL (no path). Redeploy when changing environment values.
-5. Open `index.html` on the LED computer, enter fullscreen, and test a phone upload from the displayed QR before opening the event.
+5. Open `index.html` on the LED computer, enter fullscreen, and test a phone upload using the separately shared `/camera.html` link before opening the event.
 
 Uploads use raw binary bodies under 4 MiB, below Vercel's request-body ceiling. ZIP creation runs in the admin browser, so the server never returns a giant ZIP response. Large events can consume substantial browser memory during export; download on a desktop.
 
@@ -137,4 +141,4 @@ The Supabase security advisor reports zero errors. Its leaked-password-protectio
 
 ## Assets
 
-Manrope by Mikhail Sharanda (SIL Open Font License; see `public/fonts/OFL.txt`). Bundled preview photographs are from [Unsplash](https://unsplash.com/license); source identifiers are recorded in `scripts/download-assets.mjs`. They are illustrative preview content, not actual guest submissions. No runtime photo/font CDN is required.
+The Nera logo was supplied by the project owner and is used unchanged with transparency. Manrope by Mikhail Sharanda (SIL Open Font License; see `public/fonts/OFL.txt`). Bundled preview photographs are from [Unsplash](https://unsplash.com/license); source identifiers are recorded in `scripts/download-assets.mjs`. They are illustrative preview content, not actual guest submissions. No runtime photo/font CDN is required.

@@ -69,6 +69,10 @@ export function subscribe(onChange, onStatus = () => {}) {
 }
 export function applyBrand(event) {
   document.documentElement.style.setProperty('--accent', event.accent);
+  document.querySelectorAll('[data-brand-logo]').forEach(img => {
+    const src = event.logo_url || '/nera-logo.png';
+    if (img.getAttribute('src') !== src) img.src = src;
+  });
 }
 export function errorText(el, message) { el.textContent = message; el.hidden = !message; }
 export function deviceId() {
