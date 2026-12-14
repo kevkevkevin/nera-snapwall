@@ -98,3 +98,11 @@
 
 - Reduced each collage Polaroid to 78% of its grid cell, centered with a 340 px width / 390 px height ceiling. This also prevents a single submission from expanding into an oversized card while preserving the full display canvas and showcase animation.
 - Production build passed. Browser preview at 1280 × 720 confirmed the smaller centered photo, full-size wall canvas and no vertical overflow. Publish through the existing GitHub → Vercel pipeline.
+
+## Stable collage refreshes — 2026-12-14
+
+- Investigated photos disappearing/reappearing during the ten-second state reconciliation. Confirmed the live image `src` changed for unchanged photo IDs as each state response generated fresh signed URLs. Rendering also appended every existing card again on every refresh.
+- Added `src/wall-rendering.js` to preserve already decoded images and in-flight requests for immutable photo IDs. A failed image retries with the newest signed URL and clears its unavailable styling after loading. Retaining a decoded image does not require its old URL to remain unexpired; fresh cards and retries use current signed URLs.
+- Reconcile DOM order only when a card actually changes position, preserving settled card animations during routine updates. New-photo showcase, removal/reset reconciliation, polling and Realtime remain active.
+- Added four regression tests for signed-URL churn, slow requests, failed-image recovery and insertion/reordering. `npm test`: **22/22 passed**. `npm run build`: **passed**.
+- Browser verification against real Supabase data through the local fixed frontend: both existing photos retained their image sources, remained fully loaded at opacity 1 across multiple reconciliation cycles, and the wall stayed live without JavaScript errors. No guest photos or event settings were changed.

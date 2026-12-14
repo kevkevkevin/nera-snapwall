@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { $, api, init, subscribe, applyBrand, toast } from './shared.js';
+import { syncCollagePhoto } from './wall-rendering.js';
 
 const samples = [
   ['friends', 'the best kind of company'], ['celebrate', 'a night to remember'],
@@ -35,14 +36,12 @@ function render() {
     if (!el) {
       el = document.createElement('figure'); el.className = 'polaroid'; el.dataset.id = photo.id;
       const img = document.createElement('img'); img.alt = preview ? 'Event inspiration photo' : 'A moment shared by a guest'; img.decoding = 'async';
-      img.onerror = () => el.classList.add('image-unavailable');
       const caption = document.createElement('figcaption'); caption.textContent = photo.caption || ['a moment, forever', 'glad we were here', 'our kind of happy', 'good times, together'][i % 4];
       const heart = document.createElement('span'); heart.textContent = '♡'; caption.append(heart); el.append(img, caption);
       if (initialized && !reducedMotion) gsap.fromTo(el, { opacity: 0, y: 24, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .7, clearProps: 'transform,opacity' });
     }
-    if (el.firstElementChild.getAttribute('src') !== photo.url) el.firstElementChild.src = photo.url;
     el.style.setProperty('--rotation', `${[-3, 2, -2, 3, -1, 2, -2, 3, -3, 2, -1, 1][i % 12]}deg`);
-    el.style.setProperty('--i', i); collage.append(el); old.delete(photo.id);
+    el.style.setProperty('--i', i); syncCollagePhoto(collage, el, photo.url, i); old.delete(photo.id);
   });
   for (const el of old.values()) el.remove();
   collage.classList.toggle('dense', visible.length > 6);
