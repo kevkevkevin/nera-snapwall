@@ -93,3 +93,8 @@
 - Browser QA: exact logo loaded, no QR or camera link on the display, no vertical overflow at 1280 × 720, collage stage 617 px high (about 86% of the screen). Mobile camera branding checked at 390 × 844, with navy primary buttons. Temporary viewport override was reset.
 - Functional release `c06118e788e0b44aa98df2735419d058584a8f83` was pushed to GitHub. Vercel deployment `dpl_79bwbT7dRfa3m1NmdxK3hwNPE5TR` reached Ready and became Current Production.
 - Verified the production wall and direct camera URL load Nera branding without JavaScript errors. The wall reports live connectivity, both exact brand tokens are present, the logo loads at its original 350 px width, and there is no public QR/camera invitation. Physical phone camera validation remains with the user's devices.
+
+## Smaller collage photos — 2026-12-14
+
+- Reduced each collage Polaroid to 78% of its grid cell, centered with a 340 px width / 390 px height ceiling. This also prevents a single submission from expanding into an oversized card while preserving the full display canvas and showcase animation.
+- Production build passed. Browser preview at 1280 × 720 confirmed the smaller centered photo, full-size wall canvas and no vertical overflow. Publish through the existing GitHub → Vercel pipeline.
