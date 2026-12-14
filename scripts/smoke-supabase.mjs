@@ -74,6 +74,6 @@ try {
   if (photoId) await store.remove(photoId);
   if (original) await store.settings({ moderation: original.moderation, paused: original.paused });
   if (channel) await guest.removeChannel(channel);
-  await client.auth.signOut(); guest.realtime.disconnect(); client.realtime.disconnect();
+  await client.auth.signOut({ scope: 'local' }); guest.realtime.disconnect(); client.realtime.disconnect();
 }
 console.log('Live Supabase smoke test completed. Original event settings restored.');

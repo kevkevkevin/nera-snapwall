@@ -4,6 +4,16 @@ A working live-event photo wall: guests scan the display QR, capture or choose a
 
 Built with HTML, CSS, JavaScript, GSAP, Canvas, Supabase Auth / Database / Realtime / private Storage, and a Vercel Node API. No guest accounts are required.
 
+## Live application
+
+- Wall: https://nera-snapwall.vercel.app/
+- Guest camera: https://nera-snapwall.vercel.app/camera.html
+- Admin: https://nera-snapwall.vercel.app/admin.html
+
+Open the wall on the event display and scan its QR code from a phone. Allow camera access, capture a photo, then confirm it. HTTPS, production API routing, private uploads, moderation and Realtime have been verified. Physical iOS/Android camera switching and permissions should be checked on the event's actual devices.
+
+The Supabase server key and rate-limit salt are stored in Vercel as non-revealable Secret variables scoped to Production. Preview deployments do not receive those credentials.
+
 ## Run locally
 
 Use Node.js 20.18+ (Node 22 LTS recommended).

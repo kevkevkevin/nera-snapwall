@@ -3,7 +3,7 @@
 ## Current state
 
 - Functional single-event MVP implemented in this selected local folder.
-- Source is published on `main` at https://github.com/kevkevkevin/nera-snapwall (initial application commit `d8b0d393421358886e8c1f2c843183bbfe169062`).
+- Source is published on `main` at https://github.com/kevkevkevin/nera-snapwall. The production routing fix was verified at functional release `7a2a026f6aab6724857e3367936efe3073987315`; documentation-only updates may follow.
 - Vercel project `nera-snapwall` is deployed at https://nera-snapwall.vercel.app in `kevins-projects-1524bd04`. The approved server key and rate-limit salt are saved as non-revealable Secret variables scoped to Production. Identity verification is complete.
 - Supabase is connected to `nwrrakbubrkoxyaihycb` (`nera-snapp-wall`, Tokyo). The user subsequently authorized setup after initially deferring it.
 - The live schema, private Storage bucket and Realtime publication were applied through the signed-in project dashboard because the Supabase connector lacks access to this organization. Remote SQL matches `supabase/schema.sql`; it was applied in the SQL editor, not through migration history.
@@ -45,7 +45,7 @@
 ## Remaining setup / verification
 
 1. Start locally with `npm run dev` and use the generated admin credentials.
-2. Verify the corrected nested API routing on the final production deployment.
+2. Open https://nera-snapwall.vercel.app/ on the display and scan its QR code on a phone.
 3. Test camera permissions, switching and orientation on physical iOS and Android devices over trusted HTTPS.
 
 ## Live Supabase validation — 2026-12-13
@@ -63,7 +63,7 @@
 
 ## Scope and constraints
 
-- Hosted Supabase Auth / Storage / Realtime integration is verified. Vercel deployment and physical cross-device camera testing still require a reachable trusted HTTPS origin.
+- Hosted Supabase Auth / Storage / Realtime and the Vercel HTTPS deployment are verified. Physical cross-device camera testing remains for the user's devices.
 - ZIP export is generated in browser memory; use a desktop for large libraries.
 - Replaced branding objects are retained; periodically remove unused objects in Supabase Storage.
 - Reset keeps branding/settings, requires pause + typed confirmation, and leaves the wall paused.
@@ -75,5 +75,9 @@
 - The first configured deployment reached Ready, and public config/state returned HTTP 200 with the correct HTTPS public URL. Private credential paths returned 404, and public responses contained no server key.
 - Production smoke testing exposed a nested API routing issue: the original filename-based catch-all did not match `/api/admin/session`. Replaced it with one explicit `api/snapwall.js` function plus `/api/:path*` rewrites. The router accepts preserved or rewritten request URLs.
 - Added buffered binary request-body support for serverless runtimes and regression tests for nested routing/authorization and parsed binary uploads.
-- Local regression suite: **18/18 passed**. Production build: **passed**. Final production smoke testing follows the routing deployment.
+- Local regression suite: **18/18 passed**. Production build: **passed**.
+- Corrected deployment `dpl_2mQzB2eSREGFdAzbuTWtN9d1ZqUW` reached Ready and became Production. Git pushes to `main` trigger Vercel deployments automatically.
+- `SMOKE_APP_URL=https://nera-snapwall.vercel.app node scripts/smoke-supabase.mjs`: **passed** the full production Auth / admin authorization / validated upload / private pending preview / Realtime approval / wall state / Storage deletion flow. Original moderation/pause settings were restored, and the synthetic test image was removed.
+- Browser verification: wall is live, QR link is exactly `https://nera-snapwall.vercel.app/camera.html`, and the camera page loads the event branding and Enable camera button with no JavaScript errors. Camera permissions policy allows same-origin access. Physical camera hardware was not activated by the agent.
+- Public config contains the correct production URL and no server key. Private environment and local credential paths return 404 in production.
 - Supabase Dashboard session expired during optional Auth redirect configuration. Password sign-in does not use those redirects; the production API base URL and QR destination are configured independently.
