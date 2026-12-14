@@ -91,3 +91,5 @@
 - Replaced the display hero/sidebar with a full-width collage and compact header/footer. Reduced Polaroid rotation and adapted grid density for up to 12 visible photos. Upload queues, moderation, Realtime and admin controls remain intact.
 - `npm run build`: **passed**. `npm test`: **18/18 passed**.
 - Browser QA: exact logo loaded, no QR or camera link on the display, no vertical overflow at 1280 × 720, collage stage 617 px high (about 86% of the screen). Mobile camera branding checked at 390 × 844, with navy primary buttons. Temporary viewport override was reset.
+- Functional release `c06118e788e0b44aa98df2735419d058584a8f83` was pushed to GitHub. Vercel deployment `dpl_79bwbT7dRfa3m1NmdxK3hwNPE5TR` reached Ready and became Current Production.
+- Verified the production wall and direct camera URL load Nera branding without JavaScript errors. The wall reports live connectivity, both exact brand tokens are present, the logo loads at its original 350 px width, and there is no public QR/camera invitation. Physical phone camera validation remains with the user's devices.
