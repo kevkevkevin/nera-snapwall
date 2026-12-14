@@ -16,7 +16,13 @@ before(async () => {
   root = await mkdtemp(join(tmpdir(), 'snapwall-tests-'));
   const store = await createDemoStore(root);
   runtime = await createRuntime({ DEMO_MODE: 'true', DEMO_ADMIN_PASSWORD: 'test-password' }, store);
-  server = createServer((req, res) => handleRequest(req, res, runtime));
+  server = createServer(async (req, res) => {
+    if (req.headers['x-test-buffered'] === '1') {
+      const chunks = []; for await (const chunk of req) chunks.push(chunk);
+      req.body = Buffer.concat(chunks);
+    }
+    return handleRequest(req, res, runtime);
+  });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve)); origin = `http://127.0.0.1:${server.address().port}`;
   photo = await sharp({ create: { width: 640, height: 480, channels: 3, background: '#c7eea3' } }).jpeg().toBuffer();
 });
@@ -45,6 +51,19 @@ test('valid upload is reencoded and immediately readable; state persists', async
   const image = await fetch(`${origin}${state.photos[0].url}`); assert.equal(image.status, 200); assert.equal(image.headers.get('content-type'), 'image/jpeg');
   const meta = await sharp(Buffer.from(await image.arrayBuffer())).metadata(); assert.equal(meta.width, 640); assert.equal(meta.exif, undefined);
   const reloaded = await createDemoStore(root); assert.equal((await reloaded.list()).length, 1);
+});
+test('Vercel rewrites preserve nested API routes and authorization', async () => {
+  const url = `${origin}/api/snapwall?__snapwall_path=admin/session`;
+  assert.equal((await fetch(url)).status, 401);
+  assert.equal((await fetch(url, { headers: { Cookie: cookie } })).status, 200);
+  const state = await fetch(`${origin}/api/snapwall?__snapwall_path=state`);
+  assert.equal(state.status, 200); assert.ok(Array.isArray((await state.json()).photos));
+});
+test('serverless binary uploads work when the platform already parsed the body', async () => {
+  const response = await fetch(`${origin}/api/snapwall?__snapwall_path=upload`, {
+    method: 'POST', headers: { 'Content-Type': 'image/jpeg', 'X-Device-Id': randomUUID(), 'X-Test-Buffered': '1' }, body: photo,
+  });
+  assert.equal(response.status, 201); assert.equal((await response.json()).status, 'approved');
 });
 test('validation rejects unsupported, forged, tiny, and oversized images', async () => {
   assert.equal((await upload(Buffer.from('<svg/>'), randomUUID(), 'image/svg+xml')).status, 415);

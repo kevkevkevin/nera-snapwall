@@ -24,6 +24,7 @@ const store = createSupabaseStore(process.env);
 let token, channel, original, photoId;
 const request = async (path, method = 'GET', data) => {
   const response = await fetch(`${origin}/api${path}`, { method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
+  assert.ok(response.headers.get('content-type')?.includes('application/json'), `${path}: expected JSON, received HTTP ${response.status}`);
   const body = await response.json(); assert.ok(response.ok, `${path}: ${response.status} ${body.error || ''}`); return body;
 };
 try {

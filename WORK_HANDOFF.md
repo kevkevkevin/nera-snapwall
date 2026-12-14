@@ -3,6 +3,8 @@
 ## Current state
 
 - Functional single-event MVP implemented in this selected local folder.
+- Source is published on `main` at https://github.com/kevkevkevin/nera-snapwall (initial application commit `d8b0d393421358886e8c1f2c843183bbfe169062`).
+- Vercel project `nera-snapwall` is deployed at https://nera-snapwall.vercel.app in `kevins-projects-1524bd04`. The approved server key and rate-limit salt are saved as non-revealable Secret variables scoped to Production. Identity verification is complete.
 - Supabase is connected to `nwrrakbubrkoxyaihycb` (`nera-snapp-wall`, Tokyo). The user subsequently authorized setup after initially deferring it.
 - The live schema, private Storage bucket and Realtime publication were applied through the signed-in project dashboard because the Supabase connector lacks access to this organization. Remote SQL matches `supabase/schema.sql`; it was applied in the SQL editor, not through migration history.
 - Ignored `.env.local` has the project URL, publishable key, existing server secret key and generated stable rate-limit salt. Demo mode is disabled. No credential is embedded in browser code.
@@ -43,7 +45,7 @@
 ## Remaining setup / verification
 
 1. Start locally with `npm run dev` and use the generated admin credentials.
-2. Deploy to Vercel and copy the server environment variables into that deployment; set the final public HTTPS URL so guests can reach the QR destination.
+2. Verify the corrected nested API routing on the final production deployment.
 3. Test camera permissions, switching and orientation on physical iOS and Android devices over trusted HTTPS.
 
 ## Live Supabase validation — 2026-12-13
@@ -66,3 +68,12 @@
 - Replaced branding objects are retained; periodically remove unused objects in Supabase Storage.
 - Reset keeps branding/settings, requires pause + typed confirmation, and leaves the wall paused.
 - This MVP has one event, with no guest authentication, billing, multi-event tenancy, retention scheduler or machine moderation.
+
+## Vercel deployment — 2026-12-14
+
+- User explicitly approved transfer of the existing Supabase server key and rate-limit salt to Vercel encrypted Production variables. Both were imported as Secret values, excluding Preview.
+- The first configured deployment reached Ready, and public config/state returned HTTP 200 with the correct HTTPS public URL. Private credential paths returned 404, and public responses contained no server key.
+- Production smoke testing exposed a nested API routing issue: the original filename-based catch-all did not match `/api/admin/session`. Replaced it with one explicit `api/snapwall.js` function plus `/api/:path*` rewrites. The router accepts preserved or rewritten request URLs.
+- Added buffered binary request-body support for serverless runtimes and regression tests for nested routing/authorization and parsed binary uploads.
+- Local regression suite: **18/18 passed**. Production build: **passed**. Final production smoke testing follows the routing deployment.
+- Supabase Dashboard session expired during optional Auth redirect configuration. Password sign-in does not use those redirects; the production API base URL and QR destination are configured independently.

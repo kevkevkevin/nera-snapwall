@@ -18,6 +18,11 @@ export function createRuntime(env = process.env, suppliedStore) {
 }
 
 async function body(req, limit = MAX_BODY) {
+  // Some Node serverless runtimes provide an already-consumed binary body.
+  if (Buffer.isBuffer(req.body)) {
+    if (req.body.length > limit) fail(413, 'Request is too large.');
+    return req.body;
+  }
   // Vercel's body parser is disabled; also accept its parsed JSON in alternate runtimes.
   if (req.body && !Buffer.isBuffer(req.body)) {
     const data = Buffer.from(typeof req.body === 'string' ? req.body : JSON.stringify(req.body));
@@ -83,7 +88,10 @@ function validateSettings(data) {
 export async function route(req, res, runtime) {
   const { store, env, demo } = runtime;
   const url = new URL(req.url, 'http://localhost');
-  const path = url.pathname.replace(/\/$/, '');
+  const rewritten = url.searchParams.get('__snapwall_path') || req.query?.__snapwall_path;
+  const pathname = url.pathname === '/api/snapwall' && typeof rewritten === 'string'
+    ? `/api/${rewritten.replace(/^\/+/, '')}` : url.pathname;
+  const path = pathname.replace(/\/$/, '');
   const method = req.method;
   if (!['GET', 'POST', 'PATCH', 'DELETE'].includes(method)) fail(405, 'Method not allowed.');
   if (method !== 'GET' && req.headers.origin) {

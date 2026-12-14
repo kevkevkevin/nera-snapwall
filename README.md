@@ -81,7 +81,7 @@ The guest page provides a photo-picker fallback when camera access is unavailabl
 ## Vercel deployment
 
 1. Push this folder to your Git provider and import it in Vercel, or run the Vercel CLI in this directory.
-2. Use the included `vercel.json`: build command `npm run build`, output `dist`, Node serverless API `api/[...route].js`. Use a supported Node 22 runtime.
+2. Use the included `vercel.json`: build command `npm run build`, output `dist`, Node serverless API `api/snapwall.js`, with explicit rewrites for every `/api/*` path, including nested admin routes. Use a supported Node 22 runtime.
 3. Add the production variables above to the correct Vercel environment. Set `DEMO_MODE=false`. Add no `DEMO_ADMIN_PASSWORD` in production.
 4. Deploy and set `PUBLIC_APP_URL` to the final HTTPS URL (no path). Redeploy when changing environment values.
 5. Open `index.html` on the LED computer, enter fullscreen, and test a phone upload from the displayed QR before opening the event.
@@ -119,7 +119,7 @@ npm run build
 npm audit
 ```
 
-The 16-test suite exercises actual HTTP uploads, validation, concurrent quota enforcement, private pending images, approve/delete, branding, live events, reset, logout, persistence, and production client initialization/configuration. A separate in-memory PostgreSQL instance (PGlite) executes the actual SQL schema and tests RLS, grants, service-only quota/finalization/reset functions, admin isolation, and reset generation checks. Supabase-owned Auth/Storage schemas are stubbed for these SQL tests; hosted Auth, Storage and WebSocket transport still require a configured project for end-to-end validation.
+The 18-test suite exercises actual HTTP uploads, validation, concurrent quota enforcement, private pending images, approve/delete, branding, live events, reset, logout, persistence, Vercel route rewrites and buffered binary bodies, and production client initialization/configuration. A separate in-memory PostgreSQL instance (PGlite) executes the actual SQL schema and tests RLS, grants, service-only quota/finalization/reset functions, admin isolation, and reset generation checks. Supabase-owned Auth/Storage schemas are stubbed for these SQL tests; hosted Auth, Storage and WebSocket transport still require a configured project for end-to-end validation.
 
 The configured project also passed `node scripts/smoke-supabase.mjs` against a running `npm run dev` server. It verifies real admin authentication, server authorization, a synthetic moderated upload, private Storage access, public Realtime approval delivery, and source deletion. Run it before an event: it temporarily changes moderation/pause settings and restores the original values in cleanup. It uses the private local admin access file and never prints its password.
 
