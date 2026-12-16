@@ -18,18 +18,17 @@
       <a class="brand" href="/" aria-label="Nera photo wall"><img id="event-logo" data-brand-logo src="/nera-logo.png" alt="Nera"></a>
       <div class="wall-event"><span class="eyebrow">LIVE PHOTO WALL</span><h1 id="event-tag">The good times, together.</h1></div>
       <img class="event-mark" src="/event/top-chef-logo.png" width="300" height="200" alt="Nera Top Chef" decoding="async">
-      <nav class="wall-nav" aria-label="Wall controls"><button class="icon-button" id="carousel-motion" title="Pause carousel" aria-label="Pause carousel" data-icon="pause" hidden></button><a href="/admin.html" class="icon-button" title="Event dashboard" aria-label="Event dashboard" data-icon="sliders"></a><button class="icon-button" id="fullscreen" title="Enter fullscreen" aria-label="Enter fullscreen" data-icon="expand"></button></nav>
+      <nav class="wall-nav" aria-label="Wall controls"><button class="icon-button" id="carousel-motion" title="Play carousel" aria-label="Play carousel" data-icon="play" hidden></button><a href="/admin.html" class="icon-button" title="Event dashboard" aria-label="Event dashboard" data-icon="sliders"></a><button class="icon-button" id="fullscreen" title="Enter fullscreen" aria-label="Enter fullscreen" data-icon="expand"></button></nav>
     </header>
     <section class="wall-content" aria-label="Live event photo wall">
       <div class="collage-area">
-        <div id="collage" class="collage"></div>
+        <div id="photo-stack" class="photo-stack" aria-label="Latest photo stack"></div>
         <div id="photo-carousel" class="photo-carousel" aria-label="Square photo carousel moving left to right" hidden><div class="photo-carousel-track"></div></div>
         <div class="collage-empty" id="empty-wall" hidden><div class="empty-photo-stack" aria-hidden="true"><span></span><span data-icon="image"></span><span></span></div><h2>Every moment belongs here.</h2><p>Shared photos will appear automatically.</p></div>
         <div class="preview-label" id="preview-label" hidden>PREVIEW PHOTOS · YOUR MOMENTS GO HERE</div>
       </div>
     </section>
     <footer class="wall-footer"><div class="connection"><span class="live-dot" id="connection-dot"></span><span id="connection-label">Connecting to the wall</span><span id="mode-badge" class="mode-badge" hidden>LOCAL PREVIEW</span></div><span id="event-subtitle" class="wall-subtitle">One room. A thousand perspectives.</span><span id="collage-caption" class="sr-only" aria-live="polite">A wall full of good energy.</span><div class="wall-meta"><span id="event-hashtag">#MadeOfMoments</span><span id="photo-count">00 MOMENTS</span></div><span id="wall-message" hidden></span></footer>
-    <div class="showcase-overlay" id="showcase" hidden><div class="showcase-glow"></div><div class="showcase-label"><span class="live-dot"></span> FRESH FROM THE ROOM</div><figure class="showcase-polaroid"><img id="showcase-image" alt="New guest photo"></figure><span class="showcase-bottom">YOU LOOK GOOD UP HERE.</span></div>
   </main>
   <div id="toast" class="toast" role="status" hidden></div>
   <script type="module" src="/src/wall.js"></script>

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { syncCollagePhoto, syncPhotoImage } from '../src/wall-rendering.js';
-import { wallMode, carouselGeometry, advanceCarousel, adjacentCarouselPhoto } from '../src/photo-carousel.js';
+import { carouselGeometry, advanceCarousel, adjacentCarouselPhoto } from '../src/photo-carousel.js';
 
 function card(source, complete = true, naturalWidth = 640) {
   let src = source;
@@ -69,12 +69,6 @@ test('new photos insert in order and later refreshes preserve the existing nodes
   syncCollagePhoto(collage, incoming, '/incoming?renewed', 1);
   assert.deepEqual(collage.children, [existing, incoming]);
   assert.equal(collage.moves, 2);
-});
-
-test('carousel begins strictly above nine approved photos and returns below the threshold', () => {
-  for (const count of [0, 1, 8, 9]) assert.equal(wallMode(count), 'collage');
-  for (const count of [10, 11, 500]) assert.equal(wallMode(count), 'carousel');
-  assert.equal(wallMode(9), 'collage');
 });
 
 test('carousel fills wide and phone screens with a bounded pool and square tiles that fit the stage', () => {

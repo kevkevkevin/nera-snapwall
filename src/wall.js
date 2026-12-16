@@ -1,14 +1,15 @@
 import gsap from 'gsap';
 import { $, api, init, subscribe, applyBrand, toast, icon } from './shared.js';
-import { syncCollagePhoto } from './wall-rendering.js';
-import { createPhotoCarousel, wallMode } from './photo-carousel.js';
+import { createPhotoCarousel } from './photo-carousel.js';
+import { createPhotoStack } from './photo-stack.js';
+import { createWallState } from './wall-state.js';
 
 const samples = ['friends', 'celebrate', 'dinner', 'lights', 'together', 'festival']
   .map((name, i) => ({ id: `sample-${i}`, url: `/samples/${name}.jpg` }));
-let config, event, photos = [], known = new Set(), queue = [], active = null, timeline, resolveAnimation;
-let initialized = false, refreshing = false, dirty = false, generation, connected = false, carousel;
+const state = createWallState();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let motionEnabled = true, unsubscribe;
+let config, event, carousel, stack, active, unsubscribe;
+let initialized = false, refreshing = false, dirty = false, connected = false, animationVersion = 0;
 
 function status(ok) {
   connected = ok; $('#connection-dot').classList.toggle('offline', !ok);
@@ -22,81 +23,50 @@ function brand() {
   $('#wall-message').textContent = event.paused ? 'Taking a little breather. Be right back.' : 'A moment lasts a second. A memory stays.';
   status(connected);
 }
-function render() {
-  const waiting = new Set(queue.map(p => p.id)); if (active) waiting.add(active.id);
-  const eligible = photos.filter(p => !waiting.has(p.id));
-  const preview = config.mode === 'demo' && !photos.length;
-  const useCarousel = wallMode(eligible.length) === 'carousel';
-  const visible = preview ? samples : useCarousel ? [] : eligible.slice(0, 12);
-  const collage = $('#collage');
-  collage.hidden = useCarousel;
-  $('#photo-carousel').hidden = !useCarousel;
-  const motionButton = $('#carousel-motion'); motionButton.hidden = !useCarousel;
-  motionButton.setAttribute('aria-label', motionEnabled ? 'Pause carousel' : 'Play carousel');
-  motionButton.title = motionEnabled ? 'Pause carousel' : 'Play carousel';
-  motionButton.innerHTML = icon(motionEnabled ? 'pause' : 'play');
-  if (useCarousel) {
+function render({ animateStack = false } = {}) {
+  const preview = config.mode === 'demo' && !state.photos.length;
+  const photos = preview ? samples : state.photos;
+  const playing = state.mode === 'carousel';
+  $('#photo-stack').hidden = playing;
+  $('#photo-carousel').hidden = !playing;
+  const motionButton = $('#carousel-motion'); motionButton.hidden = !photos.length;
+  const label = playing ? 'Pause carousel and show latest photo' : 'Play carousel';
+  motionButton.setAttribute('aria-label', label); motionButton.title = label;
+  motionButton.innerHTML = icon(playing ? 'pause' : 'play');
+  $('#wall').dataset.view = state.mode;
+  let transition = Promise.resolve();
+  if (playing) {
     carousel ||= createPhotoCarousel($('#photo-carousel'), { reducedMotion });
-    carousel.update(eligible); carousel.setPaused(!!active || !motionEnabled);
-  } else { carousel?.destroy(); carousel = null; }
-  collage.dataset.count = visible.length;
-  const old = new Map([...collage.children].map(el => [el.dataset.id, el]));
-  visible.forEach((photo, i) => {
-    let el = old.get(photo.id);
-    if (!el) {
-      el = document.createElement('figure'); el.className = 'polaroid'; el.dataset.id = photo.id;
-      const img = document.createElement('img'); img.alt = preview ? 'Event inspiration photo' : 'A moment shared by a guest'; img.decoding = 'async';
-      el.append(img);
-      if (initialized && !reducedMotion) gsap.fromTo(el, { opacity: 0, y: 24, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .7, clearProps: 'transform,opacity' });
-    }
-    el.style.setProperty('--rotation', `${[-3, 2, -2, 3, -1, 2, -2, 3, -3, 2, -1, 1][i % 12]}deg`);
-    el.style.setProperty('--i', i); syncCollagePhoto(collage, el, photo.url, i); old.delete(photo.id);
-  });
-  for (const el of old.values()) el.remove();
-  collage.classList.toggle('dense', visible.length > 6);
-  $('#empty-wall').hidden = eligible.length > 0 || preview || !!active;
+    carousel.update(photos); carousel.setPaused(false);
+  } else {
+    carousel?.destroy(); carousel = null;
+    stack ||= createPhotoStack($('#photo-stack'), { gsap, reducedMotion });
+    transition = stack.update(preview ? samples.slice(0, 4) : state.history, { animateTop: animateStack, animation: event.animation });
+  }
+  $('#empty-wall').hidden = photos.length > 0;
   $('#preview-label').hidden = !preview;
-  $('#photo-count').textContent = `${String(photos.length).padStart(2, '0')} MOMENT${photos.length === 1 ? '' : 'S'}`;
-  $('#collage-caption').textContent = queue.length ? `${queue.length} more moment${queue.length === 1 ? '' : 's'} coming up.` : 'A wall full of good energy.';
+  $('#photo-count').textContent = `${String(state.photos.length).padStart(2, '0')} MOMENT${state.photos.length === 1 ? '' : 'S'}`;
+  $('#collage-caption').textContent = state.pendingCount ? `${state.pendingCount} more moment${state.pendingCount === 1 ? '' : 's'} coming up.` : playing ? 'Photo carousel is playing.' : 'Latest photo on the wall.';
+  return transition;
 }
 async function playQueue() {
-  if (active || !queue.length) return;
-  active = queue.shift(); render();
-  $('#showcase-image').src = active.url;
-  const overlay = $('#showcase'); overlay.hidden = false;
-  const polaroid = $('.showcase-polaroid');
-  await new Promise(resolve => {
-    resolveAnimation = resolve;
-    const from = reducedMotion ? { opacity: 0 } : event.animation === 'slide' ? { x: innerWidth, rotation: 12, opacity: 0 } : event.animation === 'zoom' ? { scale: .25, rotation: 0, opacity: 0 } : { y: 160, rotation: -14, scale: .7, opacity: 0 };
-    gsap.set(polaroid, { clearProps: 'all' });
-    timeline = gsap.timeline({ onComplete: resolve })
-      .fromTo(overlay, { opacity: 0 }, { opacity: 1, duration: .35 })
-      .fromTo(polaroid, from, { x: 0, y: 0, scale: 1, rotation: -3, opacity: 1, duration: reducedMotion ? .15 : 1, ease: 'back.out(1.25)' }, '<')
-      .to(polaroid, { y: reducedMotion ? 0 : -8, rotation: -1, duration: event.showcase_seconds, ease: 'sine.inOut' })
-      .to(overlay, { opacity: 0, duration: .45 });
-  });
-  overlay.hidden = true; active = null; resolveAnimation = null; render(); playQueue();
+  if (active || state.mode !== 'stack') return;
+  const next = state.takeNext(); if (!next) return;
+  active = next;
+  const version = animationVersion;
+  await render({ animateStack: true });
+  if (version !== animationVersion) return;
+  active = null; render(); playQueue();
 }
-function cancelActive() { timeline?.kill(); resolveAnimation?.(); }
+function cancelActive() { animationVersion++; active = null; stack?.finishAnimations(); }
 async function refresh() {
   if (refreshing) { dirty = true; return; }
   refreshing = true;
   try {
-    const data = await api('/state');
-    event = data.event; photos = data.photos;
-    const reset = generation !== undefined && generation !== event.generation;
-    generation = event.generation;
-    const ids = new Set(photos.map(p => p.id));
-    queue = queue.filter(p => ids.has(p.id));
-    if (reset) { queue = []; known.clear(); cancelActive(); }
-    if (active && !ids.has(active.id)) cancelActive();
-    if (initialized && !reset) {
-      const newPhotos = photos.filter(p => !known.has(p.id)).reverse();
-      queue.push(...newPhotos);
-    }
-    known = new Set([...known, ...ids]);
-    if (known.size > 2000) known = ids;
-    brand(); render(); initialized = true; status(true); playQueue();
+    const data = await api('/state'); event = data.event;
+    const { reset } = state.reconcile(data.photos, event.generation);
+    if (reset || (active && !data.photos.some(photo => photo.id === active.id))) cancelActive();
+    brand(); render({ animateStack: !initialized || reset }); initialized = true; status(true); playQueue();
   } catch (error) { status(false); if (!initialized) toast(error.message, true); }
   finally { refreshing = false; if (dirty) { dirty = false; refresh(); } }
 }
@@ -107,18 +77,16 @@ $('#fullscreen').onclick = async () => {
 };
 document.addEventListener('fullscreenchange', () => $('#fullscreen').setAttribute('aria-label', document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen'));
 $('#carousel-motion').onclick = () => {
-  motionEnabled = !motionEnabled;
-  render();
+  cancelActive(); state.setMode(state.mode === 'carousel' ? 'stack' : 'carousel');
+  render({ animateStack: state.mode === 'stack' });
 };
 function connect() { unsubscribe?.(); unsubscribe = subscribe(refresh, status); }
 window.addEventListener('pagehide', () => {
-  unsubscribe?.(); unsubscribe = null;
-  carousel?.destroy(); carousel = null;
+  unsubscribe?.(); unsubscribe = null; cancelActive();
+  carousel?.destroy(); carousel = null; stack?.destroy(); stack = null;
 });
-// Safari and other browsers can restore this exact document from history.
-// Recreate the destroyed row and reconnect live updates on a cached return.
-window.addEventListener('pageshow', event => {
-  if (event.persisted && config) { refresh(); connect(); }
+window.addEventListener('pageshow', page => {
+  if (page.persisted && config) { refresh(); connect(); }
 });
 async function boot() { try {
   config = await init(); $('#mode-badge').hidden = config.mode !== 'demo';

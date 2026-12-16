@@ -35,7 +35,17 @@
 .nera-wall .showcase-polaroid { padding: clamp(7px, 1vw, 14px); }
 .nera-wall .showcase-polaroid img { width: 100%; height: 100%; }
 
-/* More than nine approved photos: a single square row, moving left to right. */
+/* Paused view: each fresh photo lands over the previous centered photo. */
+.photo-stack { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center; overflow: hidden; }
+.nera-wall .photo-stack .stack-photo {
+  grid-area: 1 / 1; position: relative; top: 0; left: 0;
+  width: var(--stack-size, 300px); height: var(--stack-size, 300px); max-height: none;
+  margin: 0; padding: clamp(6px, .7vw, 12px); border-radius: 3px; animation: none;
+  box-shadow: 0 8px 30px #0005, 0 24px 60px #0004;
+}
+.nera-wall .photo-stack .stack-photo img { width: 100%; height: 100%; flex: none; object-fit: contain; background: #10101a; }
+
+/* Play view: a single square row, moving left to right at any photo count. */
 .photo-carousel { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; contain: layout paint; }
 .photo-carousel-track { position: relative; width: 100%; height: 100%; will-change: transform; }
 .nera-wall .photo-carousel .carousel-photo {

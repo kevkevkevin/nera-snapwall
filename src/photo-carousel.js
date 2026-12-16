@@ -1,7 +1,5 @@
 import { syncPhotoImage } from './wall-rendering.js';
 
-export const wallMode = count => count > 9 ? 'carousel' : 'collage';
-
 export function adjacentCarouselPhoto(photos, anchorId, offset) {
   const anchor = Math.max(0, photos.findIndex(photo => photo.id === anchorId));
   return photos[((anchor + offset) % photos.length + photos.length) % photos.length];

@@ -9,7 +9,7 @@ async function loggedIn() {
   await refresh(); unsubscribe?.(); unsubscribe = subscribe(refresh);
 }
 function fillForm() {
-  for (const key of ['name', 'subtitle', 'hashtag', 'accent', 'animation', 'showcase_seconds']) form.elements[key].value = event[key];
+  for (const key of ['name', 'subtitle', 'hashtag', 'accent', 'animation']) form.elements[key].value = event[key];
   form.elements.moderation.checked = event.moderation; formInitialized = true;
 }
 function updateStats() {
@@ -106,7 +106,7 @@ $('#pause-wall').onclick = () => operation($('#pause-wall'), async () => { const
 form.onsubmit = async e => {
   e.preventDefault(); const button = $('#save-settings'); button.disabled = true; errorText($('#settings-error'), '');
   try {
-    const values = Object.fromEntries(new FormData(form)); values.moderation = form.elements.moderation.checked; values.showcase_seconds = Number(values.showcase_seconds);
+    const values = Object.fromEntries(new FormData(form)); values.moderation = form.elements.moderation.checked;
     const result = await api('/admin/settings', { method: 'PATCH', body: values }); event = result.event; applyBrand(event); updateStats(); toast('Your wall, refreshed.');
   } catch (error) { errorText($('#settings-error'), error.message); }
   finally { button.disabled = false; }

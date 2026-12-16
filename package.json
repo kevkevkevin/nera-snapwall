@@ -10,7 +10,7 @@
     "dev": "node scripts/dev.mjs",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node --test --test-concurrency=1 tests/api.test.mjs tests/schema.test.mjs tests/production-client.test.mjs tests/wall-rendering.test.mjs tests/carousel-compat.test.mjs",
+    "test": "node --test --test-concurrency=1 tests/api.test.mjs tests/schema.test.mjs tests/production-client.test.mjs tests/wall-rendering.test.mjs tests/carousel-compat.test.mjs tests/wall-state.test.mjs",
     "test:db": "node --test tests/schema.test.mjs"
   },
   "dependencies": {
