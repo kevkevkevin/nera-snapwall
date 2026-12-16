@@ -1,11 +1,12 @@
 import gsap from 'gsap';
 import { $, api, init, subscribe, applyBrand, toast } from './shared.js';
 import { syncCollagePhoto } from './wall-rendering.js';
+import { createPhotoCarousel, wallMode } from './photo-carousel.js';
 
 const samples = ['friends', 'celebrate', 'dinner', 'lights', 'together', 'festival']
   .map((name, i) => ({ id: `sample-${i}`, url: `/samples/${name}.jpg` }));
 let config, event, photos = [], known = new Set(), queue = [], active = null, timeline, resolveAnimation;
-let initialized = false, refreshing = false, dirty = false, generation, connected = false;
+let initialized = false, refreshing = false, dirty = false, generation, connected = false, carousel;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function status(ok) {
@@ -22,10 +23,17 @@ function brand() {
 }
 function render() {
   const waiting = new Set(queue.map(p => p.id)); if (active) waiting.add(active.id);
-  const eligible = photos.filter(p => !waiting.has(p.id)).slice(0, 12);
+  const eligible = photos.filter(p => !waiting.has(p.id));
   const preview = config.mode === 'demo' && !photos.length;
-  const visible = preview ? samples : eligible;
+  const useCarousel = wallMode(eligible.length) === 'carousel';
+  const visible = preview ? samples : useCarousel ? [] : eligible.slice(0, 12);
   const collage = $('#collage');
+  collage.hidden = useCarousel;
+  $('#photo-carousel').hidden = !useCarousel;
+  if (useCarousel) {
+    carousel ||= createPhotoCarousel($('#photo-carousel'), { reducedMotion });
+    carousel.update(eligible); carousel.setPaused(!!active);
+  } else { carousel?.destroy(); carousel = null; }
   collage.dataset.count = visible.length;
   const old = new Map([...collage.children].map(el => [el.dataset.id, el]));
   visible.forEach((photo, i) => {
@@ -41,7 +49,7 @@ function render() {
   });
   for (const el of old.values()) el.remove();
   collage.classList.toggle('dense', visible.length > 6);
-  $('#empty-wall').hidden = visible.length > 0 || !!active;
+  $('#empty-wall').hidden = eligible.length > 0 || preview || !!active;
   $('#preview-label').hidden = !preview;
   $('#photo-count').textContent = `${String(photos.length).padStart(2, '0')} MOMENT${photos.length === 1 ? '' : 'S'}`;
   $('#collage-caption').textContent = queue.length ? `${queue.length} more moment${queue.length === 1 ? '' : 's'} coming up.` : 'A wall full of good energy.';
@@ -95,6 +103,6 @@ $('#fullscreen').onclick = async () => {
 document.addEventListener('fullscreenchange', () => $('#fullscreen').setAttribute('aria-label', document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen'));
 async function boot() { try {
   config = await init(); $('#mode-badge').hidden = config.mode !== 'demo';
-  await refresh(); const unsubscribe = subscribe(refresh, status); window.addEventListener('pagehide', unsubscribe);
+  await refresh(); const unsubscribe = subscribe(refresh, status); window.addEventListener('pagehide', () => { unsubscribe(); carousel?.destroy(); });
 } catch (error) { status(false); toast(error.message, true); } }
 boot();

@@ -35,6 +35,20 @@
 .nera-wall .showcase-polaroid { padding: clamp(7px, 1vw, 14px); }
 .nera-wall .showcase-polaroid img { width: 100%; height: 100%; }
 
+/* More than nine approved photos: a single square row, moving left to right. */
+.photo-carousel { position: absolute; inset: 0; overflow: hidden; contain: layout paint; }
+.photo-carousel-track { position: relative; width: 100%; height: 100%; will-change: transform; }
+.nera-wall .photo-carousel .carousel-photo {
+  position: absolute; top: 50%; left: 0;
+  width: var(--carousel-size); height: var(--carousel-size); max-height: none;
+  aspect-ratio: 1; margin: 0; padding: clamp(5px, .6vw, 9px);
+  transform: translateY(-50%); animation: none; flex: none; border-radius: 3px;
+}
+.nera-wall .photo-carousel .carousel-photo img { width: 100%; height: 100%; flex: none; aspect-ratio: 1; object-fit: cover; }
+.photo-carousel.manual-carousel { overflow-x: auto; scrollbar-width: thin; }
+.manual-carousel .photo-carousel-track { display: flex; align-items: center; gap: var(--carousel-gap); width: max-content; padding: 0 12px; transform: none !important; will-change: auto; }
+.nera-wall .manual-carousel .carousel-photo { position: relative; top: 0; left: 0; transform: none; }
+
 /* A fixed artwork layer avoids background-attachment jank on mobile browsers. */
 .camera-page { --event-logo-width: 100px; --muted: #c8c6d7; position: relative; isolation: isolate; }
 .camera-page::before {

@@ -115,3 +115,13 @@
 - Desktop and phone backgrounds use 34 KiB / 12 KiB WebP files selected by media-specific CSS/preloads. The logo is a 21 KiB, 300 × 200 transparent PNG. Mobile uses a fixed pseudo-element background instead of fixed background attachment.
 - `npm test`: **22/22 passed**. `npm run build`: **passed**. Browser QA checked a 1280 × 720 wall, a 390 × 844 camera/wall, and a 320 px camera. Verified no captions/hearts, centered equal-width logos, no horizontal overflow, no vertical overflow on the mobile wall, and no JavaScript errors. Temporary viewport overrides were reset.
 - Camera hardware integration and the previously discussed overlap/carousel mode remain discussion-only; this release implements the artwork/caption request.
+
+## Automatic square carousel above nine photos — 2026-12-16
+
+- Added `src/photo-carousel.js` and a separate carousel viewport. Nine or fewer settled photos keep the collage; more than nine switch to one horizontal row of square image tiles moving left to right. The row cycles through the latest 500 approved photos instead of limiting the collection to 12. Queued uploads join after the showcase finishes.
+- Animation translates one track and recycles off-screen tiles. Two left-side buffers give upcoming images time to load. Geometry responds to the display size; a 1280 px test used seven tiles and a 390 px phone used five, even with 500 photos. Collection updates preserve the current sequence and loaded images; removed photos are reconciled and reducing the count tears down the carousel.
+- Reduced-motion users get a keyboard-focusable, manually scrollable square row with lazy-loaded images. Animation pauses behind the new-photo showcase and while the document is hidden; long background pauses cannot cause large jumps.
+- Added regression coverage for the 9/10 boundary, viewport geometry, rightward travel, wraparound continuity, background resume, image reuse and unique photo sequences after resizing. The existing upload/auth/RLS tests remain in the suite.
+- Isolated browser QA used synthetic public sample photos and loopback fixture controls without accessing live database/storage data. Verified 9 → 10 transition, 1:1 image frames, rightward movement, desktop/mobile bounds, a bounded 500-photo collection, and no JavaScript errors.
+- Reduced the fixture from 500 to nine photos: the collage returned with all nine cards, the carousel hid, and all recycled tiles were removed. The temporary mobile viewport override was reset.
+- Camera hardware integration and an admin-selectable overlap/grid toggle remain discussion-only. This release implements the newly requested automatic carousel rule.
