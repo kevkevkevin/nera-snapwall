@@ -125,3 +125,12 @@
 - Isolated browser QA used synthetic public sample photos and loopback fixture controls without accessing live database/storage data. Verified 9 → 10 transition, 1:1 image frames, rightward movement, desktop/mobile bounds, a bounded 500-photo collection, and no JavaScript errors.
 - Reduced the fixture from 500 to nine photos: the collage returned with all nine cards, the carousel hid, and all recycled tiles were removed. The temporary mobile viewport override was reset.
 - Camera hardware integration and an admin-selectable overlap/grid toggle remain discussion-only. This release implements the newly requested automatic carousel rule.
+
+## Carousel autoplay and browser compatibility — 2026-12-17
+
+- User clarified that all browsers showed a scrollbar and required manual movement. This is the exact prior reduced-motion branch: OS/browser motion preferences disabled autoplay and applied `manual-carousel`. The event wall now always starts automatic playback, with half-speed movement under reduced-motion preferences and an explicit pause/play button. Pausing keeps the current tiles and position; no scrolling is required.
+- Reproduced a separate empty-row failure in an isolated browser fixture with `ResizeObserver` unavailable. Added resize/orientation/visual-viewport fallback listeners, removed `Array.at` and `replaceChildren` dependencies from the controller, and added `100vh`/edge-position CSS fallbacks for older viewport implementations.
+- Fixed cached-document restoration: `pagehide` now clears the destroyed carousel reference, and persisted `pageshow` reconnects updates and recreates the row. Foreground visibility changes remeasure geometry and reset frame timing.
+- Added actual controller tests with a minimal DOM and missing newer APIs. `npm test`: **31/31 passed**. `npm run build`: **passed**.
+- Browser fixture checks: legacy API failure before/after, autoplay with reduced motion forced on, no horizontal scrollbar, pause freezes the same row and play resumes it, simulated persisted pagehide/pageshow recreates a moving row, and 390 × 844 square mobile layout with no page overflow or JavaScript errors. Temporary viewport override reset.
+- A separate native Chrome tab loaded the legacy fixture with a populated row and pause control, then was closed. Motion assertions use the page-scoped browser controller; no claim of physical Safari/Firefox device coverage. The local fixture does not access Supabase or modify guest data.

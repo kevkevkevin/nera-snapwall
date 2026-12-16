@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { $, api, init, subscribe, applyBrand, toast } from './shared.js';
+import { $, api, init, subscribe, applyBrand, toast, icon } from './shared.js';
 import { syncCollagePhoto } from './wall-rendering.js';
 import { createPhotoCarousel, wallMode } from './photo-carousel.js';
 
@@ -8,6 +8,7 @@ const samples = ['friends', 'celebrate', 'dinner', 'lights', 'together', 'festiv
 let config, event, photos = [], known = new Set(), queue = [], active = null, timeline, resolveAnimation;
 let initialized = false, refreshing = false, dirty = false, generation, connected = false, carousel;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let motionEnabled = true, unsubscribe;
 
 function status(ok) {
   connected = ok; $('#connection-dot').classList.toggle('offline', !ok);
@@ -30,9 +31,13 @@ function render() {
   const collage = $('#collage');
   collage.hidden = useCarousel;
   $('#photo-carousel').hidden = !useCarousel;
+  const motionButton = $('#carousel-motion'); motionButton.hidden = !useCarousel;
+  motionButton.setAttribute('aria-label', motionEnabled ? 'Pause carousel' : 'Play carousel');
+  motionButton.title = motionEnabled ? 'Pause carousel' : 'Play carousel';
+  motionButton.innerHTML = icon(motionEnabled ? 'pause' : 'play');
   if (useCarousel) {
     carousel ||= createPhotoCarousel($('#photo-carousel'), { reducedMotion });
-    carousel.update(eligible); carousel.setPaused(!!active);
+    carousel.update(eligible); carousel.setPaused(!!active || !motionEnabled);
   } else { carousel?.destroy(); carousel = null; }
   collage.dataset.count = visible.length;
   const old = new Map([...collage.children].map(el => [el.dataset.id, el]));
@@ -101,8 +106,22 @@ $('#fullscreen').onclick = async () => {
   catch { toast('Fullscreen is not available in this browser.'); }
 };
 document.addEventListener('fullscreenchange', () => $('#fullscreen').setAttribute('aria-label', document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen'));
+$('#carousel-motion').onclick = () => {
+  motionEnabled = !motionEnabled;
+  render();
+};
+function connect() { unsubscribe?.(); unsubscribe = subscribe(refresh, status); }
+window.addEventListener('pagehide', () => {
+  unsubscribe?.(); unsubscribe = null;
+  carousel?.destroy(); carousel = null;
+});
+// Safari and other browsers can restore this exact document from history.
+// Recreate the destroyed row and reconnect live updates on a cached return.
+window.addEventListener('pageshow', event => {
+  if (event.persisted && config) { refresh(); connect(); }
+});
 async function boot() { try {
   config = await init(); $('#mode-badge').hidden = config.mode !== 'demo';
-  await refresh(); const unsubscribe = subscribe(refresh, status); window.addEventListener('pagehide', () => { unsubscribe(); carousel?.destroy(); });
+  await refresh(); connect();
 } catch (error) { status(false); toast(error.message, true); } }
 boot();

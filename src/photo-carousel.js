@@ -1,4 +1,4 @@
-import { syncCollagePhoto, syncPhotoImage } from './wall-rendering.js';
+import { syncPhotoImage } from './wall-rendering.js';
 
 export const wallMode = count => count > 9 ? 'carousel' : 'collage';
 
@@ -25,13 +25,15 @@ export function createPhotoCarousel(viewport, { reducedMotion = false } = {}) {
   const track = viewport.firstElementChild;
   let photos = [], tiles = [], geometry, offset = 0, frame, previousTime;
   let paused = false, destroyed = false;
-  viewport.classList.toggle('manual-carousel', reducedMotion);
-  viewport.tabIndex = reducedMotion ? 0 : -1;
+  viewport.classList.remove('manual-carousel');
+  viewport.tabIndex = -1;
+  viewport.setAttribute('aria-label', 'Square photo carousel moving left to right');
+
+  function clearTrack() { while (track.firstChild) track.removeChild(track.firstChild); }
 
   function makeCard() {
     const card = document.createElement('figure'); card.className = 'polaroid carousel-photo';
     const img = document.createElement('img'); img.alt = 'A moment shared by a guest'; img.decoding = 'async';
-    if (reducedMotion) img.loading = 'lazy';
     card.append(img); return card;
   }
   function setPhoto(card, photo) {
@@ -46,7 +48,7 @@ export function createPhotoCarousel(viewport, { reducedMotion = false } = {}) {
     if (!geometry || !photos.length) return;
     while (tiles.length < geometry.slots) {
       const card = makeCard();
-      const photo = tiles.length ? adjacentCarouselPhoto(photos, tiles.at(-1).dataset.id, 1) : photos[0];
+      const photo = tiles.length ? adjacentCarouselPhoto(photos, tiles[tiles.length - 1].dataset.id, 1) : photos[0];
       setPhoto(card, photo); tiles.push(card); track.append(card);
     }
     while (tiles.length > geometry.slots) tiles.pop().remove();
@@ -61,14 +63,14 @@ export function createPhotoCarousel(viewport, { reducedMotion = false } = {}) {
     if (oldStep) offset = offset / oldStep * geometry.step;
     viewport.style.setProperty('--carousel-size', `${geometry.size}px`);
     viewport.style.setProperty('--carousel-gap', `${geometry.gap}px`);
-    if (!reducedMotion) fillTiles();
+    fillTiles();
   }
   function tick(time) {
     if (destroyed) return;
     const elapsed = previousTime === undefined ? 0 : (time - previousTime) / 1000;
     previousTime = time;
     if (!paused && !document.hidden && geometry && photos.length) {
-      const next = advanceCarousel(offset, elapsed, geometry.step, geometry.speed);
+      const next = advanceCarousel(offset, elapsed, geometry.step, geometry.speed * (reducedMotion ? .5 : 1));
       offset = next.offset;
       for (let i = 0; i < next.wraps; i++) {
         const photo = adjacentCarouselPhoto(photos, tiles[0].dataset.id, -1);
@@ -78,30 +80,36 @@ export function createPhotoCarousel(viewport, { reducedMotion = false } = {}) {
     }
     frame = requestAnimationFrame(tick);
   }
-  const observer = new ResizeObserver(measure); observer.observe(viewport);
-  if (!reducedMotion) frame = requestAnimationFrame(tick);
+  // Older Safari and embedded event-display browsers may lack ResizeObserver.
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+  observer?.observe(viewport);
+  window.addEventListener('resize', measure);
+  window.addEventListener('orientationchange', measure);
+  window.visualViewport?.addEventListener('resize', measure);
+  function visibilityChanged() { previousTime = undefined; if (!document.hidden) measure(); }
+  document.addEventListener('visibilitychange', visibilityChanged);
+  frame = requestAnimationFrame(tick);
 
   return {
     update(nextPhotos) {
       if (destroyed) return;
       photos = nextPhotos;
-      if (!photos.length) { tiles = []; track.replaceChildren(); return; }
-      if (reducedMotion) {
-        const old = new Map([...track.children].map(card => [card.dataset.id, card]));
-        photos.forEach((photo, index) => {
-          const card = old.get(photo.id) || makeCard();
-          card.dataset.id = photo.id; syncCollagePhoto(track, card, photo.url, index); old.delete(photo.id);
-        });
-        for (const card of old.values()) card.remove();
-      } else {
-        const ids = new Set(photos.map(photo => photo.id));
-        const anchorSlot = tiles.findIndex(card => ids.has(card.dataset.id));
-        const anchorId = tiles[anchorSlot]?.dataset.id || photos[0].id;
-        tiles.forEach((card, index) => setPhoto(card, adjacentCarouselPhoto(photos, anchorId, index - Math.max(0, anchorSlot))));
-      }
+      if (!photos.length) { tiles = []; clearTrack(); return; }
+      const ids = new Set(photos.map(photo => photo.id));
+      const anchorSlot = tiles.findIndex(card => ids.has(card.dataset.id));
+      const anchorId = tiles[anchorSlot]?.dataset.id || photos[0].id;
+      tiles.forEach((card, index) => setPhoto(card, adjacentCarouselPhoto(photos, anchorId, index - Math.max(0, anchorSlot))));
       measure();
     },
     setPaused(value) { paused = value; previousTime = undefined; },
-    destroy() { destroyed = true; cancelAnimationFrame(frame); observer.disconnect(); track.replaceChildren(); },
+    destroy() {
+      if (destroyed) return;
+      destroyed = true; cancelAnimationFrame(frame); observer?.disconnect();
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('orientationchange', measure);
+      window.visualViewport?.removeEventListener('resize', measure);
+      document.removeEventListener('visibilitychange', visibilityChanged);
+      clearTrack(); track.style.transform = ''; tiles = [];
+    },
   };
 }
