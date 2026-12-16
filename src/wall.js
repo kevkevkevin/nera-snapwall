@@ -2,11 +2,8 @@ import gsap from 'gsap';
 import { $, api, init, subscribe, applyBrand, toast } from './shared.js';
 import { syncCollagePhoto } from './wall-rendering.js';
 
-const samples = [
-  ['friends', 'the best kind of company'], ['celebrate', 'a night to remember'],
-  ['dinner', 'one more for the memories'], ['lights', 'good energy only'],
-  ['together', 'this is our kind of night'], ['festival', 'wish you were here'],
-].map(([name, caption], i) => ({ id: `sample-${i}`, url: `/samples/${name}.jpg`, caption }));
+const samples = ['friends', 'celebrate', 'dinner', 'lights', 'together', 'festival']
+  .map((name, i) => ({ id: `sample-${i}`, url: `/samples/${name}.jpg` }));
 let config, event, photos = [], known = new Set(), queue = [], active = null, timeline, resolveAnimation;
 let initialized = false, refreshing = false, dirty = false, generation, connected = false;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,8 +33,7 @@ function render() {
     if (!el) {
       el = document.createElement('figure'); el.className = 'polaroid'; el.dataset.id = photo.id;
       const img = document.createElement('img'); img.alt = preview ? 'Event inspiration photo' : 'A moment shared by a guest'; img.decoding = 'async';
-      const caption = document.createElement('figcaption'); caption.textContent = photo.caption || ['a moment, forever', 'glad we were here', 'our kind of happy', 'good times, together'][i % 4];
-      const heart = document.createElement('span'); heart.textContent = '♡'; caption.append(heart); el.append(img, caption);
+      el.append(img);
       if (initialized && !reducedMotion) gsap.fromTo(el, { opacity: 0, y: 24, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .7, clearProps: 'transform,opacity' });
     }
     el.style.setProperty('--rotation', `${[-3, 2, -2, 3, -1, 2, -2, 3, -3, 2, -1, 1][i % 12]}deg`);

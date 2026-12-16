@@ -1,0 +1,70 @@
+/* The supplied cooking artwork, with branding rendered as responsive elements. */
+.nera-wall, .camera-page {
+  --event-art: url('/event/top-chef-bg.webp');
+  --event-logo-width: clamp(90px, 7vw, 130px);
+  background-color: #080715;
+  color: #f7f7f2;
+}
+.event-mark {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: var(--event-logo-width); height: auto; object-fit: contain;
+  pointer-events: none;
+}
+.nera-wall .wall-shell {
+  background-color: #080715; background-image: var(--event-art);
+  background-size: cover; background-position: center bottom; color: #f7f7f2;
+}
+.nera-wall .ambient, .nera-wall .wall-shell::before { display: none; }
+.nera-wall .wall-header { height: clamp(74px, 7vw, 98px); }
+.nera-wall .brand, .camera-page .brand { background: none; padding: 0; border-radius: 0; }
+.nera-wall .brand img { width: var(--event-logo-width); }
+.nera-wall .wall-event { max-width: 28vw; }
+.nera-wall .wall-event h1 { color: #f7f7f2; }
+.nera-wall .wall-event .eyebrow { color: #c8c6d7; }
+.nera-wall .wall-nav .icon-button { border-color: #ffffff38; background: #131422a6; }
+.nera-wall .polaroid { padding: 8px; box-shadow: 0 5px 14px #0005, 0 18px 36px #0004; }
+.nera-wall .wall-footer { color: #e5e2ee; text-shadow: 0 1px 4px #000; }
+.nera-wall .wall-footer .live-dot { background: var(--accent); }
+.nera-wall .wall-footer .live-dot.offline { background: #d3af7d; }
+.nera-wall .mode-badge { color: var(--accent); border-color: #f8ef2c40; }
+.nera-wall .collage-empty { background: #08071520; border-color: #ffffff15; }
+.nera-wall .collage-empty h2 { color: #f7f7f2; }
+.nera-wall .collage-empty p { color: #d4d0e0; }
+.nera-wall .empty-photo-stack span { border-color: #e5e2ee99; background: #171321; }
+.nera-wall .empty-photo-stack svg { color: #f8ef2c; }
+.nera-wall .showcase-polaroid { padding: clamp(7px, 1vw, 14px); }
+.nera-wall .showcase-polaroid img { width: 100%; height: 100%; }
+
+/* A fixed artwork layer avoids background-attachment jank on mobile browsers. */
+.camera-page { --event-logo-width: 100px; --muted: #c8c6d7; position: relative; isolation: isolate; }
+.camera-page::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-color: #080715;
+  background-image: linear-gradient(#08071550, #08071580), var(--event-art);
+  background-size: cover; background-position: center bottom;
+}
+.camera-page .mobile-header { position: relative; height: 100px; }
+.camera-page .brand img { width: var(--event-logo-width); }
+.camera-page .eyebrow, .camera-page .small-tag, .camera-page .camera-heading p { color: #d4d0e0; }
+.camera-page .camera-heading h1 em { color: var(--accent); }
+.camera-page .camera-view { border-color: #ffffff2e; box-shadow: 0 12px 45px #0005; }
+.camera-page .camera-placeholder { background: radial-gradient(ellipse, #232239f0, #10101cf5); }
+.camera-page .camera-footnote, .camera-page .text-link { color: #f7f7f2; }
+.camera-page .camera-footnote span { color: #c8c6d7; }
+.camera-page .capture-button { border-color: var(--accent); }
+.camera-page .round-button { border-color: #f8ef2c65; }
+.camera-page .camera-status { color: #f7f7f2; background: #131422e6; border-color: #f8ef2c40; }
+.camera-page .photo-dialog .eyebrow { color: var(--accent); }
+
+@media (max-width: 700px) {
+  .nera-wall, .camera-page { --event-art: url('/event/top-chef-bg-mobile.webp'); --event-logo-width: 77px; }
+  .nera-wall .wall-header { height: 66px; }
+  .nera-wall .brand img { width: var(--event-logo-width); }
+  .nera-wall .wall-event { display: none; }
+  .nera-wall .polaroid { padding: 5px; }
+  .camera-page .mobile-header { height: 84px; padding-top: env(safe-area-inset-top); }
+  .camera-page .small-tag { font-size: 7px; letter-spacing: 1px; }
+  .camera-page .camera-heading { padding-top: 8px; }
+  .camera-page .camera-heading h1 { font-size: clamp(38px, 10.5vw, 48px); }
+  .camera-page .event-mark { max-height: 60px; }
+}

@@ -2,11 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8ef2c"><meta name="description" content="Nera live event photo wall.">
+  <meta name="theme-color" content="#080715"><meta name="description" content="Nera Top Chef live event photo wall.">
   <title>Nera — Live Photo Wall</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/src/styles.css">
   <link rel="stylesheet" href="/src/nera.css">
+  <link rel="stylesheet" href="/src/top-chef.css">
+  <link rel="preload" as="image" href="/event/top-chef-bg.webp" media="(min-width:701px)">
+  <link rel="preload" as="image" href="/event/top-chef-bg-mobile.webp" media="(max-width:700px)">
 </head>
 <body class="wall-page nera-wall">
   <main class="wall-shell" id="wall">
@@ -14,6 +17,7 @@
     <header class="wall-header">
       <a class="brand" href="/" aria-label="Nera photo wall"><img id="event-logo" data-brand-logo src="/nera-logo.png" alt="Nera"></a>
       <div class="wall-event"><span class="eyebrow">LIVE PHOTO WALL</span><h1 id="event-tag">The good times, together.</h1></div>
+      <img class="event-mark" src="/event/top-chef-logo.png" width="300" height="200" alt="Nera Top Chef" decoding="async">
       <nav class="wall-nav" aria-label="Wall controls"><a href="/admin.html" class="icon-button" title="Event dashboard" aria-label="Event dashboard" data-icon="sliders"></a><button class="icon-button" id="fullscreen" title="Enter fullscreen" aria-label="Enter fullscreen" data-icon="expand"></button></nav>
     </header>
     <section class="wall-content" aria-label="Live event photo wall">
@@ -24,7 +28,7 @@
       </div>
     </section>
     <footer class="wall-footer"><div class="connection"><span class="live-dot" id="connection-dot"></span><span id="connection-label">Connecting to the wall</span><span id="mode-badge" class="mode-badge" hidden>LOCAL PREVIEW</span></div><span id="event-subtitle" class="wall-subtitle">One room. A thousand perspectives.</span><span id="collage-caption" class="sr-only" aria-live="polite">A wall full of good energy.</span><div class="wall-meta"><span id="event-hashtag">#MadeOfMoments</span><span id="photo-count">00 MOMENTS</span></div><span id="wall-message" hidden></span></footer>
-    <div class="showcase-overlay" id="showcase" hidden><div class="showcase-glow"></div><div class="showcase-label"><span class="live-dot"></span> FRESH FROM THE ROOM</div><figure class="showcase-polaroid"><img id="showcase-image" alt="New guest photo"><figcaption>A little moment. A big memory. <span>♡</span></figcaption></figure><span class="showcase-bottom">YOU LOOK GOOD UP HERE.</span></div>
+    <div class="showcase-overlay" id="showcase" hidden><div class="showcase-glow"></div><div class="showcase-label"><span class="live-dot"></span> FRESH FROM THE ROOM</div><figure class="showcase-polaroid"><img id="showcase-image" alt="New guest photo"></figure><span class="showcase-bottom">YOU LOOK GOOD UP HERE.</span></div>
   </main>
   <div id="toast" class="toast" role="status" hidden></div>
   <script type="module" src="/src/wall.js"></script>

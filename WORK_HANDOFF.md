@@ -106,3 +106,12 @@
 - Reconcile DOM order only when a card actually changes position, preserving settled card animations during routine updates. New-photo showcase, removal/reset reconciliation, polling and Realtime remain active.
 - Added four regression tests for signed-URL churn, slow requests, failed-image recovery and insertion/reordering. `npm test`: **22/22 passed**. `npm run build`: **passed**.
 - Browser verification against real Supabase data through the local fixed frontend: both existing photos retained their image sources, remained fully loaded at opacity 1 across multiple reconciliation cycles, and the wall stayed live without JavaScript errors. No guest photos or event settings were changed.
+
+## Top Chef artwork and clean photo frames — 2026-12-16
+
+- Removed generated photo captions and hearts from collage cards and the large showcase frame. Photo frame borders are even on all sides. The stable-image reconciliation fix remains in use.
+- Prepared the owner's cooking backdrop and Top Chef logo using the built-in image editing tool: separated baked-in corner marks from the background, exported the logo with real transparency, and optimized all shipped assets. See `docs/EVENT_ASSETS.md` for exact prompts, outputs and reproducible compression commands.
+- Added the event logo centered in the wall and camera headers, using exactly the Nera logo's rendered width at each breakpoint. Dark event artwork appears on both pages, with light readable text and navy/yellow controls.
+- Desktop and phone backgrounds use 34 KiB / 12 KiB WebP files selected by media-specific CSS/preloads. The logo is a 21 KiB, 300 × 200 transparent PNG. Mobile uses a fixed pseudo-element background instead of fixed background attachment.
+- `npm test`: **22/22 passed**. `npm run build`: **passed**. Browser QA checked a 1280 × 720 wall, a 390 × 844 camera/wall, and a 320 px camera. Verified no captions/hearts, centered equal-width logos, no horizontal overflow, no vertical overflow on the mobile wall, and no JavaScript errors. Temporary viewport overrides were reset.
+- Camera hardware integration and the previously discussed overlap/carousel mode remain discussion-only; this release implements the artwork/caption request.

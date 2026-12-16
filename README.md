@@ -14,7 +14,9 @@ Open the wall on the event display and privately share the guest camera URL with
 
 On a phone, open the shared HTTPS camera URL, allow camera access, capture a photo, then confirm it. HTTPS, production API routing, private uploads, moderation and Realtime have been verified. Physical iOS/Android camera switching and permissions should be checked on the event's actual devices.
 
-The supplied Nera logo is bundled at `public/nera-logo.png`. The default primary color is `#f8ef2c`; buttons and secondary surfaces use `#131422`. A compact header/footer leaves nearly the entire display for the collage. Shared brand overrides live in `src/nera.css`; admin logo/background customization remains available.
+The supplied Nera wordmark is bundled at `public/nera-logo.png`. The wall and guest camera use the supplied Top Chef cooking artwork, with a transparent Top Chef logo centered in each header at the same width as the Nera wordmark. Photo frames and showcase photos have no captions or hearts. Yellow `#f8ef2c` and navy `#131422` remain the accent/control colors. A compact header/footer leaves nearly the entire display for the collage. Shared branding lives in `src/nera.css`; event artwork and mobile overrides live in `src/top-chef.css`. Admin logo/background customization remains available.
+
+Responsive WebP backgrounds are 34 KiB (desktop) and 12 KiB (mobile); the transparent 300 px logo is 21 KiB. Media-specific preloads request the appropriate background, and the camera uses a fixed artwork layer instead of `background-attachment: fixed`. Asset preparation and reproduction instructions are in [`docs/EVENT_ASSETS.md`](docs/EVENT_ASSETS.md).
 
 The Supabase server key and rate-limit salt are stored in Vercel as non-revealable Secret variables scoped to Production. Preview deployments do not receive those credentials.
 
