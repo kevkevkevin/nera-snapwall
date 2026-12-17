@@ -9,7 +9,7 @@
     <section class="camera-view" id="camera-view" aria-label="Camera preview">
       <video id="video" autoplay muted playsinline></video><div class="viewfinder-corner c1"></div><div class="viewfinder-corner c2"></div><div class="viewfinder-corner c3"></div><div class="viewfinder-corner c4"></div>
       <div class="camera-placeholder" id="camera-placeholder"><span class="camera-symbol" data-icon="camera"></span><h2>A little camera time.</h2><p>Allow camera access to find your good side.</p><button class="button button-primary" id="start-camera">Enable camera</button></div>
-      <div class="camera-live" id="camera-live" hidden><span class="live-dot"></span> LIVE PREVIEW</div><div class="camera-flash" id="flash"></div>
+      <div class="camera-live" id="camera-live" hidden><span class="live-dot"></span><span>LIVE PREVIEW<span id="camera-resolution"></span></span></div><div class="camera-flash" id="flash"></div>
     </section>
     <div class="capture-controls"><label class="round-button" title="Choose a photo" aria-label="Choose a photo"><span data-icon="image"></span><input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp" hidden></label><button id="capture" class="capture-button" disabled aria-label="Take photo"><span></span></button><button class="round-button" id="switch-camera" disabled aria-label="Switch front or rear camera" data-icon="switch"></button></div>
     <p class="camera-footnote">Be yourself. That’s the best part.<br><span>By sharing, you agree to display this photo at the event.</span></p>

@@ -59,6 +59,34 @@ test('Vercel rewrites preserve nested API routes and authorization', async () =>
   const state = await fetch(`${origin}/api/snapwall?__snapwall_path=state`);
   assert.equal(state.status, 200); assert.ok(Array.isArray((await state.json()).photos));
 });
+
+test('configured higher-resolution uploads survive the full HTTP and stored image flow', async () => {
+  const previous = (await runtime.store.event()).photo_max_edge;
+  await runtime.store.settings({ photo_max_edge: 3840 });
+  try {
+    assert.equal((await (await fetch(`${origin}/api/config`)).json()).photoMaxEdge, 3840);
+    const original = await sharp({ create: { width: 3840, height: 2160, channels: 3, background: '#f8ef2c' } }).jpeg({ quality: 96 }).toBuffer();
+    const response = await upload(original); assert.equal(response.status, 201);
+    const row = await response.json();
+    const state = await (await fetch(`${origin}/api/state`)).json();
+    const stored = state.photos.find(photo => photo.id === row.id);
+    const image = await fetch(`${origin}${stored.url}`);
+    const meta = await sharp(Buffer.from(await image.arrayBuffer())).metadata();
+    assert.equal(meta.width, 3840); assert.equal(meta.height, 2160); assert.equal(meta.chromaSubsampling, '4:4:4');
+  } finally { await runtime.store.settings({ photo_max_edge: previous }); }
+});
+
+test('a database without the quality upgrade keeps its existing dimension limit', async () => {
+  const previous = (await runtime.store.event()).photo_max_edge;
+  await runtime.store.settings({ photo_max_edge: undefined });
+  try {
+    assert.equal((await (await fetch(`${origin}/api/config`)).json()).photoMaxEdge, 1600);
+    const original = await sharp({ create: { width: 3200, height: 1800, channels: 3, background: '#f8ef2c' } }).jpeg().toBuffer();
+    const response = await upload(original); assert.equal(response.status, 201);
+    const row = await response.json(), stored = (await runtime.store.list()).find(photo => photo.id === row.id);
+    assert.equal(stored.width, 1600); assert.equal(stored.height, 900);
+  } finally { await runtime.store.settings({ photo_max_edge: previous }); }
+});
 test('serverless binary uploads work when the platform already parsed the body', async () => {
   const response = await fetch(`${origin}/api/snapwall?__snapwall_path=upload`, {
     method: 'POST', headers: { 'Content-Type': 'image/jpeg', 'X-Device-Id': randomUUID(), 'X-Test-Buffered': '1' }, body: photo,

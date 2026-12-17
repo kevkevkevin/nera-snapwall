@@ -2,6 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { join } from 'node:path';
 import { createSupabaseStore } from './store.mjs';
 import { validateImage, MAX_BODY, fail } from './image.mjs';
+import { photoEdgeLimit } from '../src/photo-quality.js';
 
 let runtimePromise;
 export function createRuntime(env = process.env, suppliedStore) {
@@ -104,7 +105,8 @@ export async function route(req, res, runtime) {
     if (!await store.quota(hash(key), count, seconds)) { res.setHeader('Retry-After', String(seconds)); fail(429, 'A little breather. Please try again in a minute.'); }
   };
   if (path === '/api/config' && method === 'GET') {
-    return send(res, 200, { mode: demo ? 'demo' : 'supabase', supabaseUrl: demo ? '' : env.SUPABASE_URL, publishableKey: demo ? '' : env.SUPABASE_PUBLISHABLE_KEY, publicUrl: env.PUBLIC_APP_URL || '' });
+    const event = await store.event();
+    return send(res, 200, { mode: demo ? 'demo' : 'supabase', photoMaxEdge: photoEdgeLimit(event.photo_max_edge), supabaseUrl: demo ? '' : env.SUPABASE_URL, publishableKey: demo ? '' : env.SUPABASE_PUBLISHABLE_KEY, publicUrl: env.PUBLIC_APP_URL || '' });
   }
   if (path === '/api/state' && method === 'GET') {
     const [event, photos] = await Promise.all([store.event(), store.list()]);
@@ -125,7 +127,7 @@ export async function route(req, res, runtime) {
     // Shared Wi-Fi gets a generous IP ceiling; each device gets a stricter atomic quota.
     await limit(`upload-ip:${ip}`, 120, 60);
     await limit(`upload-device:${device}`, 3, 60);
-    const data = await validateImage(await body(req), req.headers['content-type']?.split(';')[0]);
+    const data = await validateImage(await body(req), req.headers['content-type']?.split(';')[0], { maxEdge: photoEdgeLimit(event.photo_max_edge) });
     // Recheck after validation so an in-flight request respects a pause/reset.
     if ((await store.event()).paused) fail(423, 'The wall is taking a short break.');
     const row = await store.add(data, event.moderation ? 'pending' : 'approved', event.generation);

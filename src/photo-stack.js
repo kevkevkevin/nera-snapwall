@@ -46,10 +46,10 @@ export function createPhotoStack(viewport, { gsap, reducedMotion = false }) {
       // Keep the previous photo visible while the incoming file decodes.
       if (img.complete) start();
       else if (typeof img.decode === 'function') {
-        img.decode().then(start, start); task.timer = setTimeout(start, 2500);
+        img.decode().then(start, start); task.timer = setTimeout(start, 15000);
       } else {
         img.addEventListener('load', start, { once: true }); img.addEventListener('error', start, { once: true });
-        task.timer = setTimeout(start, 2500);
+        task.timer = setTimeout(start, 15000);
       }
     });
   }

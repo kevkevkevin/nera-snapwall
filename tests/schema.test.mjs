@@ -30,6 +30,21 @@ test('every app table has RLS; storage is private', async () => {
   assert.equal(result.rows.length, 4); assert.ok(result.rows.every(r => r.relrowsecurity));
   assert.equal((await db.query('select public from storage.buckets')).rows[0].public, false);
 });
+
+test('resolution upgrade accepts 4K, preserves existing rows and leaves access controls intact', async () => {
+  await db.exec('alter table public.events drop column photo_max_edge');
+  await db.exec(`alter table public.photos drop constraint photos_width_check, drop constraint photos_height_check,
+    add constraint photos_width_check check(width between 160 and 1600), add constraint photos_height_check check(height between 160 and 1600)`);
+  await db.exec(`insert into public.photos(event_id,object_path,status,width,height) values('${event}','quality-existing.jpg','deleted',1600,900)`);
+  await assert.rejects(db.exec(`insert into public.photos(event_id,object_path,status,width,height) values('${event}','quality-4k.jpg','deleted',3840,2160)`), /check constraint/);
+  await db.exec(await readFile(new URL('../supabase/photo-quality.sql', import.meta.url), 'utf8'));
+  assert.equal((await db.query('select photo_max_edge from public.events')).rows[0].photo_max_edge, 3840);
+  await db.exec(`insert into public.photos(event_id,object_path,status,width,height) values('${event}','quality-4k.jpg','deleted',3840,2160)`);
+  assert.equal((await db.query("select count(*)::int as count from public.photos where object_path like 'quality-%'")).rows[0].count, 2);
+  await assert.rejects(db.exec(`insert into public.photos(event_id,object_path,status,width,height) values('${event}','quality-too-large.jpg','deleted',3841,2160)`), /check constraint/);
+  await assert.rejects(asRole('anon', `insert into public.photos(event_id,object_path,status,width,height) values('${event}','quality-anon.jpg','approved',3840,2160)`), /permission denied/);
+  assert.equal((await db.query("select relrowsecurity from pg_class where oid='public.photos'::regclass")).rows[0].relrowsecurity, true);
+});
 test('anonymous readers see only approved photos and cannot write or run privileged RPCs', async () => {
   await db.exec(`insert into public.photos(event_id,object_path,status,width,height) values('${event}','approved.jpg','approved',300,300),('${event}','pending.jpg','pending',300,300)`);
   const result = await asRole('anon', 'select * from public.photos'); assert.equal(result.rows.length, 1); assert.equal(result.rows[0].status, 'approved');

@@ -9,6 +9,7 @@ grant usage on schema private to service_role;
 create table public.events (
   id uuid primary key,
   name text not null check (length(name) between 1 and 70),
+  photo_max_edge integer not null default 3840 check (photo_max_edge between 1600 and 3840),
   subtitle text not null check (length(subtitle) between 1 and 120),
   hashtag text not null check (length(hashtag) between 1 and 40),
   moderation boolean not null default false,
@@ -32,8 +33,8 @@ create table public.photos (
   event_id uuid not null references public.events(id) on delete cascade,
   object_path text not null unique,
   status text not null check (status in ('pending','approved','deleted')),
-  width integer not null check (width between 160 and 1600),
-  height integer not null check (height between 160 and 1600),
+  width integer not null check (width between 160 and 3840),
+  height integer not null check (height between 160 and 3840),
   created_at timestamptz not null default now()
 );
 create index photos_event_status_time on public.photos(event_id, status, created_at desc);
