@@ -11,7 +11,7 @@ async function startCamera() {
   }
   $('#start-camera').disabled = true;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, aspectRatio: { ideal: 16 / 9 }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
     video.srcObject = stream; await video.play();
     video.classList.toggle('mirrored', facing === 'user');
     $('#camera-placeholder').hidden = true; $('#camera-live').hidden = false;

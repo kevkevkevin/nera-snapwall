@@ -149,3 +149,9 @@
 - Changed the centered stack and carousel from square to 16:9 landscape frames. Stack sizing fits both available width and height, with a 1200 px width ceiling. Carousel geometry now tracks separate width and height, including shallow-screen bounds.
 - Kept the full photo visible without stretching, using contain fitting inside the landscape image area. The white frame uses an outer outline so padding does not alter the image's 16:9 ratio. Original uploads and the camera capture flow are unchanged.
 - Updated carousel geometry/resize assertions. `npm test`: **36/36 passed**; `npm run build`: **passed**. Isolated browser QA verified rendered 16:9 frames in both views on desktop and at 390 × 844, continuing rightward playback, no page overflow and no JavaScript errors. Viewport override reset.
+
+## Landscape camera and edge-to-edge photo fill — 2026-12-17
+
+- Made the guest camera container and confirmation preview 16:9. Requested an ideal 1920 × 1080 camera stream while accepting device fallbacks. Compacted the camera permission placeholder so its Enable camera button fits on small phone screens.
+- Changed stack, carousel and confirmation image fitting to cover, removing the black bars for photos with different proportions. Images fill from the center without distortion; stored photos and downloads retain the original proportions.
+- `npm test`: **36/36 passed**; `npm run build`: **passed**. Isolated browser QA verified desktop, 390 px and 320 px camera framing, visible Enable camera controls, no horizontal overflow, photo-picker compression → 16:9 confirmation → Retake, filled images in both wall views and continuing carousel playback. No JavaScript errors. Viewport override reset; physical camera permission/hardware checks remain for the event devices. No live photos were uploaded or changed.

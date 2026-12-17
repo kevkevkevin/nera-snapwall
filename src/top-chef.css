@@ -44,7 +44,7 @@
   outline: clamp(6px, .7vw, 12px) solid #fffef7;
   box-shadow: 0 8px 30px #0005, 0 24px 60px #0004;
 }
-.nera-wall .photo-stack .stack-photo img { width: 100%; height: 100%; flex: none; object-fit: contain; background: #10101a; }
+.nera-wall .photo-stack .stack-photo img { width: 100%; height: 100%; flex: none; object-fit: cover; background: #10101a; }
 
 /* Play view: one row of landscape photos moving left to right. */
 .photo-carousel { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; contain: layout paint; }
@@ -56,7 +56,7 @@
   outline: clamp(5px, .6vw, 9px) solid #fffef7;
   transform: translateY(-50%); animation: none; flex: none; border-radius: 3px;
 }
-.nera-wall .photo-carousel .carousel-photo img { width: 100%; height: 100%; flex: none; aspect-ratio: 16 / 9; object-fit: contain; background: #10101a; }
+.nera-wall .photo-carousel .carousel-photo img { width: 100%; height: 100%; flex: none; aspect-ratio: 16 / 9; object-fit: cover; background: #10101a; }
 
 /* A fixed artwork layer avoids background-attachment jank on mobile browsers. */
 .camera-page { --event-logo-width: 100px; --muted: #c8c6d7; position: relative; isolation: isolate; }
@@ -70,8 +70,14 @@
 .camera-page .brand img { width: var(--event-logo-width); }
 .camera-page .eyebrow, .camera-page .small-tag, .camera-page .camera-heading p { color: #d4d0e0; }
 .camera-page .camera-heading h1 em { color: var(--accent); }
-.camera-page .camera-view { border-color: #ffffff2e; box-shadow: 0 12px 45px #0005; }
-.camera-page .camera-placeholder { background: radial-gradient(ellipse, #232239f0, #10101cf5); }
+.camera-page .camera-view { aspect-ratio: 16 / 9; border-color: #ffffff2e; box-shadow: 0 12px 45px #0005; }
+.camera-page .camera-placeholder { padding: 12px; gap: 8px; background: radial-gradient(ellipse, #232239f0, #10101cf5); }
+.camera-page .camera-symbol { width: 32px; height: 32px; margin: 0; flex-shrink: 0; }
+.camera-page .camera-symbol svg { width: 18px; height: 18px; }
+.camera-page .camera-placeholder h2 { font-size: 18px; }
+.camera-page .camera-placeholder p { margin: 0; font-size: 11px; line-height: 1.4; max-width: 280px; }
+.camera-page .camera-placeholder .button { min-height: 40px; padding: 9px 18px; }
+.camera-page .dialog-inner > #captured-image { aspect-ratio: 16 / 9; height: auto; max-height: none; object-fit: cover; }
 .camera-page .camera-footnote, .camera-page .text-link { color: #f7f7f2; }
 .camera-page .camera-footnote span { color: #c8c6d7; }
 .camera-page .capture-button { border-color: var(--accent); }
@@ -90,4 +96,8 @@
   .camera-page .camera-heading { padding-top: 8px; }
   .camera-page .camera-heading h1 { font-size: clamp(38px, 10.5vw, 48px); }
   .camera-page .event-mark { max-height: 60px; }
+}
+
+@media (max-width: 400px) {
+  .camera-page .camera-symbol { display: none; }
 }
