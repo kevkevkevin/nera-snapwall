@@ -15,7 +15,8 @@
   background-size: cover; background-position: center bottom; color: #f7f7f2;
 }
 .nera-wall .ambient, .nera-wall .wall-shell::before { display: none; }
-.nera-wall .wall-header { height: clamp(74px, 7vw, 98px); }
+.nera-wall .wall-header { height: clamp(60px, 5.5vw, 78px); gap: 18px; justify-content: flex-start; }
+.nera-wall .wall-header .event-mark { position: static; transform: none; flex-shrink: 0; }
 .nera-wall .brand, .camera-page .brand { background: none; padding: 0; border-radius: 0; }
 .nera-wall .brand img { width: var(--event-logo-width); }
 .nera-wall .wall-event { max-width: 28vw; }
@@ -23,7 +24,12 @@
 .nera-wall .wall-event .eyebrow { color: #c8c6d7; }
 .nera-wall .wall-nav .icon-button { border-color: #ffffff38; background: #131422a6; }
 .nera-wall .polaroid { padding: 8px; box-shadow: 0 5px 14px #0005, 0 18px 36px #0004; }
-.nera-wall .wall-footer { color: #e5e2ee; text-shadow: 0 1px 4px #000; }
+.nera-wall .wall-footer { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); height: 44px; min-height: 44px; align-items: center; color: #e5e2ee; text-shadow: 0 1px 4px #000; }
+.nera-wall .wall-status { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.nera-wall .wall-status .wall-subtitle { max-width: 100%; font-size: 9px; }
+.nera-wall .wall-footer .wall-nav { margin: 0; justify-self: center; gap: 10px; }
+.nera-wall .wall-footer .wall-nav .icon-button { width: 40px; height: 40px; }
+.nera-wall .wall-footer .wall-meta { justify-self: end; }
 .nera-wall .wall-footer .live-dot { background: var(--accent); }
 .nera-wall .wall-footer .live-dot.offline { background: #d3af7d; }
 .nera-wall .mode-badge { color: var(--accent); border-color: #f8ef2c40; }
@@ -36,9 +42,9 @@
 .nera-wall .showcase-polaroid img { width: 100%; height: 100%; }
 
 /* Paused view: each fresh photo lands over the previous centered photo. */
-.photo-stack { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center; overflow: hidden; }
+.photo-stack { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: start center; padding-top: min(4vh, 40px); overflow: hidden; }
 .nera-wall .photo-stack .stack-photo {
-  grid-area: 1 / 1; position: relative; top: 0; left: 0;
+  grid-area: 1 / 1; place-self: start center; position: relative; top: 0; left: 0;
   width: var(--stack-size, 300px); height: var(--stack-height, 168.75px); max-height: none;
   aspect-ratio: 16 / 9; margin: 0; padding: 0; border-radius: 3px; animation: none;
   outline: clamp(6px, .7vw, 12px) solid #fffef7;
@@ -50,7 +56,7 @@
 .photo-carousel { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; contain: layout paint; }
 .photo-carousel-track { position: relative; width: 100%; height: 100%; will-change: transform; }
 .nera-wall .photo-carousel .carousel-photo {
-  position: absolute; top: 50%; left: 0;
+  position: absolute; top: 36%; left: 0;
   width: var(--carousel-size); height: var(--carousel-height); max-height: none;
   aspect-ratio: 16 / 9; margin: 0; padding: 0;
   outline: clamp(5px, .6vw, 9px) solid #fffef7;
@@ -90,6 +96,10 @@
   .nera-wall .wall-header { height: 66px; }
   .nera-wall .brand img { width: var(--event-logo-width); }
   .nera-wall .wall-event { display: none; }
+  .nera-wall .wall-footer { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'status meta' 'controls controls'; height: auto; min-height: 76px; row-gap: 8px; }
+  .nera-wall .wall-status { grid-area: status; }
+  .nera-wall .wall-footer .wall-meta { grid-area: meta; }
+  .nera-wall .wall-footer .wall-nav { grid-area: controls; }
   .nera-wall .polaroid { padding: 5px; }
   .camera-page .mobile-header { height: 84px; padding-top: env(safe-area-inset-top); }
   .camera-page .small-tag { font-size: 7px; letter-spacing: 1px; }

@@ -161,3 +161,9 @@
 - Updated the live event name through the existing authenticated admin settings API to `Fire Up Your Talent!` and verified it in public wall state. The Supabase connector did not have project access; no permission changes were made.
 - Applied the slogan to wall fallback text, the camera's main heading, local defaults and the fresh-project SQL seed. The camera uses the same saved event name as the wall, with `NERA TOP CHEF` as its eyebrow. The default heading retains its line break and accent styling during routine state refreshes.
 - `npm test`: **36/36 passed**; `npm run build`: **passed**. Local browser checks confirmed the exact slogan on both pages, preserved camera accent styling, no mobile horizontal overflow at 390 px and no JavaScript errors. Temporary viewport override reset.
+
+## Bottom wall controls and raised photos — 2026-12-17
+
+- Moved Play/Pause, dashboard and fullscreen controls into a centered bottom toolbar. Desktop keeps status and photo count on either side; phone layouts place controls in a separate bottom row with 40 px buttons.
+- Moved the Top Chef logo beside Nera at the upper left of the wall, keeping the camera header layout. Shortened the wall header, aligned the latest-photo stack toward the top and raised the carousel row. All 16:9 photo sizing, fill and animation behavior remains active.
+- Browser QA verified desktop positioning, both views and working Play/Pause controls at 390 px and 320 px, no page overflow, and no JavaScript errors. At 1280 × 720 the settled front photo moved from about y=148 to y=117. Corrected mobile header flex alignment so both logos stay at the left. Temporary viewport overrides reset. Production build passed; no application logic or guest data changes.

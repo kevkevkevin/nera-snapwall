@@ -16,9 +16,8 @@
     <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
     <header class="wall-header">
       <a class="brand" href="/" aria-label="Nera photo wall"><img id="event-logo" data-brand-logo src="/nera-logo.png" alt="Nera"></a>
-      <div class="wall-event"><span class="eyebrow">LIVE PHOTO WALL</span><h1 id="event-tag">Fire Up Your Talent!</h1></div>
       <img class="event-mark" src="/event/top-chef-logo.png" width="300" height="200" alt="Nera Top Chef" decoding="async">
-      <nav class="wall-nav" aria-label="Wall controls"><button class="icon-button" id="carousel-motion" title="Play carousel" aria-label="Play carousel" data-icon="play" hidden></button><a href="/admin.html" class="icon-button" title="Event dashboard" aria-label="Event dashboard" data-icon="sliders"></a><button class="icon-button" id="fullscreen" title="Enter fullscreen" aria-label="Enter fullscreen" data-icon="expand"></button></nav>
+      <div class="wall-event"><span class="eyebrow">LIVE PHOTO WALL</span><h1 id="event-tag">Fire Up Your Talent!</h1></div>
     </header>
     <section class="wall-content" aria-label="Live event photo wall">
       <div class="collage-area">
@@ -28,7 +27,11 @@
         <div class="preview-label" id="preview-label" hidden>PREVIEW PHOTOS · YOUR MOMENTS GO HERE</div>
       </div>
     </section>
-    <footer class="wall-footer"><div class="connection"><span class="live-dot" id="connection-dot"></span><span id="connection-label">Connecting to the wall</span><span id="mode-badge" class="mode-badge" hidden>LOCAL PREVIEW</span></div><span id="event-subtitle" class="wall-subtitle">One room. A thousand perspectives.</span><span id="collage-caption" class="sr-only" aria-live="polite">A wall full of good energy.</span><div class="wall-meta"><span id="event-hashtag">#MadeOfMoments</span><span id="photo-count">00 MOMENTS</span></div><span id="wall-message" hidden></span></footer>
+    <footer class="wall-footer">
+      <div class="wall-status"><div class="connection"><span class="live-dot" id="connection-dot"></span><span id="connection-label">Connecting to the wall</span><span id="mode-badge" class="mode-badge" hidden>LOCAL PREVIEW</span></div><span id="event-subtitle" class="wall-subtitle">One room. A thousand perspectives.</span></div>
+      <nav class="wall-nav" aria-label="Wall controls"><button class="icon-button" id="carousel-motion" title="Play carousel" aria-label="Play carousel" data-icon="play" hidden></button><a href="/admin.html" class="icon-button" title="Event dashboard" aria-label="Event dashboard" data-icon="sliders"></a><button class="icon-button" id="fullscreen" title="Enter fullscreen" aria-label="Enter fullscreen" data-icon="expand"></button></nav>
+      <span id="collage-caption" class="sr-only" aria-live="polite">A wall full of good energy.</span><div class="wall-meta"><span id="event-hashtag">#MadeOfMoments</span><span id="photo-count">00 MOMENTS</span></div><span id="wall-message" hidden></span>
+    </footer>
   </main>
   <div id="toast" class="toast" role="status" hidden></div>
   <script type="module" src="/src/wall.js"></script>
