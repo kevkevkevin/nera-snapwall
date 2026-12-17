@@ -155,3 +155,9 @@
 - Made the guest camera container and confirmation preview 16:9. Requested an ideal 1920 × 1080 camera stream while accepting device fallbacks. Compacted the camera permission placeholder so its Enable camera button fits on small phone screens.
 - Changed stack, carousel and confirmation image fitting to cover, removing the black bars for photos with different proportions. Images fill from the center without distortion; stored photos and downloads retain the original proportions.
 - `npm test`: **36/36 passed**; `npm run build`: **passed**. Isolated browser QA verified desktop, 390 px and 320 px camera framing, visible Enable camera controls, no horizontal overflow, photo-picker compression → 16:9 confirmation → Retake, filled images in both wall views and continuing carousel playback. No JavaScript errors. Viewport override reset; physical camera permission/hardware checks remain for the event devices. No live photos were uploaded or changed.
+
+## Fire Up Your Talent slogan — 2026-12-17
+
+- Updated the live event name through the existing authenticated admin settings API to `Fire Up Your Talent!` and verified it in public wall state. The Supabase connector did not have project access; no permission changes were made.
+- Applied the slogan to wall fallback text, the camera's main heading, local defaults and the fresh-project SQL seed. The camera uses the same saved event name as the wall, with `NERA TOP CHEF` as its eyebrow. The default heading retains its line break and accent styling during routine state refreshes.
+- `npm test`: **36/36 passed**; `npm run build`: **passed**. Local browser checks confirmed the exact slogan on both pages, preserved camera accent styling, no mobile horizontal overflow at 390 px and no JavaScript errors. Temporary viewport override reset.

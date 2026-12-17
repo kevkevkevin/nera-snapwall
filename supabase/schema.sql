@@ -112,7 +112,7 @@ revoke all on function public.begin_wall_reset(uuid) from public, anon, authenti
 grant execute on function public.begin_wall_reset(uuid) to service_role;
 
 insert into public.events(id,name,subtitle,hashtag)
-values('11111111-1111-4111-8111-111111111111','The good times, together.','One room. A thousand perspectives.','#MadeOfMoments');
+values('11111111-1111-4111-8111-111111111111','Fire Up Your Talent!','One room. A thousand perspectives.','#MadeOfMoments');
 
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values('snapwall','snapwall',false,4194304,array['image/jpeg'])

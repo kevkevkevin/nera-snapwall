@@ -83,7 +83,7 @@ $('#confirm-upload').onclick = async () => {
 };
 $('#take-another').onclick = () => { $('#success-dialog').close(); startCamera(); };
 async function refresh() {
-  try { const { event } = await api('/state'); applyBrand(event); $('#camera-event').textContent = event.name; paused = event.paused; $('#capture').disabled = paused || !stream; if (paused) showStatus('The wall is taking a short break. Try sharing again soon.'); else if (stream) showStatus(''); }
+  try { const { event } = await api('/state'); applyBrand(event); if ($('#camera-event').textContent !== event.name) $('#camera-event').textContent = event.name; paused = event.paused; $('#capture').disabled = paused || !stream; if (paused) showStatus('The wall is taking a short break. Try sharing again soon.'); else if (stream) showStatus(''); }
   catch { showStatus('Connection interrupted. Reconnect before sharing your photo.'); }
 }
 async function boot() { try { const config = await init(); await refresh(); const unsubscribe = subscribe(refresh); window.addEventListener('pagehide', () => { stopCamera(); unsubscribe(); }); if (config.mode === 'demo') $('.small-tag').textContent = 'LOCAL PREVIEW'; }

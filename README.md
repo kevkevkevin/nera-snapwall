@@ -2,6 +2,8 @@
 
 A working live-event photo wall branded for Nera: selected guests open a shared camera link, capture or choose a photo, confirm it, and see it arrive as a large centered photo layered over previous moments.
 
+The event slogan is **Fire Up Your Talent!**, displayed in the wall header and camera heading. It uses the saved event name and can be edited from the admin dashboard.
+
 Built with HTML, CSS, JavaScript, GSAP, Canvas, Supabase Auth / Database / Realtime / private Storage, and a Vercel Node API. No guest accounts are required.
 
 ## Live application
