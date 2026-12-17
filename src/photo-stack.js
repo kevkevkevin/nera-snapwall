@@ -10,7 +10,11 @@ export function createPhotoStack(viewport, { gsap, reducedMotion = false }) {
   function measure() {
     if (destroyed) return;
     const { width, height } = viewport.getBoundingClientRect();
-    if (width && height) viewport.style.setProperty('--stack-size', `${Math.min(width * .86, height * .86, 760)}px`);
+    if (width && height) {
+      const photoWidth = Math.min(width * .86, height * .86 * 16 / 9, 1200);
+      viewport.style.setProperty('--stack-size', `${photoWidth}px`);
+      viewport.style.setProperty('--stack-height', `${photoWidth * 9 / 16}px`);
+    }
   }
   const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
   observer?.observe(viewport); window.addEventListener('resize', measure);

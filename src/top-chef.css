@@ -39,22 +39,24 @@
 .photo-stack { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center; overflow: hidden; }
 .nera-wall .photo-stack .stack-photo {
   grid-area: 1 / 1; position: relative; top: 0; left: 0;
-  width: var(--stack-size, 300px); height: var(--stack-size, 300px); max-height: none;
-  margin: 0; padding: clamp(6px, .7vw, 12px); border-radius: 3px; animation: none;
+  width: var(--stack-size, 300px); height: var(--stack-height, 168.75px); max-height: none;
+  aspect-ratio: 16 / 9; margin: 0; padding: 0; border-radius: 3px; animation: none;
+  outline: clamp(6px, .7vw, 12px) solid #fffef7;
   box-shadow: 0 8px 30px #0005, 0 24px 60px #0004;
 }
 .nera-wall .photo-stack .stack-photo img { width: 100%; height: 100%; flex: none; object-fit: contain; background: #10101a; }
 
-/* Play view: a single square row, moving left to right at any photo count. */
+/* Play view: one row of landscape photos moving left to right. */
 .photo-carousel { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; contain: layout paint; }
 .photo-carousel-track { position: relative; width: 100%; height: 100%; will-change: transform; }
 .nera-wall .photo-carousel .carousel-photo {
   position: absolute; top: 50%; left: 0;
-  width: var(--carousel-size); height: var(--carousel-size); max-height: none;
-  aspect-ratio: 1; margin: 0; padding: clamp(5px, .6vw, 9px);
+  width: var(--carousel-size); height: var(--carousel-height); max-height: none;
+  aspect-ratio: 16 / 9; margin: 0; padding: 0;
+  outline: clamp(5px, .6vw, 9px) solid #fffef7;
   transform: translateY(-50%); animation: none; flex: none; border-radius: 3px;
 }
-.nera-wall .photo-carousel .carousel-photo img { width: 100%; height: 100%; flex: none; aspect-ratio: 1; object-fit: cover; }
+.nera-wall .photo-carousel .carousel-photo img { width: 100%; height: 100%; flex: none; aspect-ratio: 16 / 9; object-fit: contain; background: #10101a; }
 
 /* A fixed artwork layer avoids background-attachment jank on mobile browsers. */
 .camera-page { --event-logo-width: 100px; --muted: #c8c6d7; position: relative; isolation: isolate; }

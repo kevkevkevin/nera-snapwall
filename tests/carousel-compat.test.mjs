@@ -74,12 +74,13 @@ test('carousel starts and moves without ResizeObserver, Array.at or replaceChild
   assert.equal(fixture.document.listenerCount, 0);
 });
 
-test('resize fallback and foreground resume keep a live square row', t => {
+test('resize fallback and foreground resume keep a live 16:9 row', t => {
   const fixture = browserFixture(t), carousel = createPhotoCarousel(fixture.viewport);
   carousel.update(fixture.photos);
   const desktopSize = parseFloat(fixture.viewport.style['--carousel-size']);
   fixture.viewport.bounds = { width: 390, height: 740 }; fixture.browserWindow.emit('resize');
   assert.ok(parseFloat(fixture.viewport.style['--carousel-size']) < desktopSize);
+  assert.ok(Math.abs(parseFloat(fixture.viewport.style['--carousel-size']) / parseFloat(fixture.viewport.style['--carousel-height']) - 16 / 9) < .000001);
   assert.equal(fixture.track.children.length, 5);
   fixture.frame(0); fixture.frame(16);
   const before = fixture.track.style.transform;

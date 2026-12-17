@@ -71,10 +71,11 @@ test('new photos insert in order and later refreshes preserve the existing nodes
   assert.equal(collage.moves, 2);
 });
 
-test('carousel fills wide and phone screens with a bounded pool and square tiles that fit the stage', () => {
+test('carousel fills wide and phone screens with bounded 16:9 tiles that fit the stage', () => {
   for (const [width, height] of [[1280, 580], [1920, 900], [390, 740], [320, 500], [1920, 180]]) {
     const geometry = carouselGeometry(width, height);
-    assert.ok(geometry.size > 0 && geometry.size <= height);
+    assert.ok(geometry.height > 0 && geometry.height <= height);
+    assert.ok(Math.abs(geometry.size / geometry.height - 16 / 9) < .000001);
     assert.ok((geometry.slots - 3) * geometry.step >= width);
     assert.ok(geometry.slots <= 18);
   }

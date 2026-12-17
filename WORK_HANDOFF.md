@@ -143,3 +143,9 @@
 - Removed the unused spotlight-duration control from the admin form; the existing database field is retained for compatibility. No database, Storage, environment or guest camera changes were needed.
 - `npm test`: **36/36 passed**. `npm run build`: **passed**. The new state coverage checks burst ordering, bounded history, URL renewal, play below ten photos, latest-photo selection on pause, queue cancellation, deletion and reset.
 - Isolated browser fixture verified new arrivals layering over the old photo, bounded four-frame history, rightward carousel motion, direct arrivals while playing, pause selecting the newest photo, smooth pause entrance, 1:1 mobile tiles and no page overflow at 390 × 844. Also verified both views with ResizeObserver/Array.at unavailable and no JavaScript errors. Temporary viewport override reset. No live guest data or event settings were changed during these checks.
+
+## Landscape photos in both wall views — 2026-12-17
+
+- Changed the centered stack and carousel from square to 16:9 landscape frames. Stack sizing fits both available width and height, with a 1200 px width ceiling. Carousel geometry now tracks separate width and height, including shallow-screen bounds.
+- Kept the full photo visible without stretching, using contain fitting inside the landscape image area. The white frame uses an outer outline so padding does not alter the image's 16:9 ratio. Original uploads and the camera capture flow are unchanged.
+- Updated carousel geometry/resize assertions. `npm test`: **36/36 passed**; `npm run build`: **passed**. Isolated browser QA verified rendered 16:9 frames in both views on desktop and at 390 × 844, continuing rightward playback, no page overflow and no JavaScript errors. Viewport override reset.

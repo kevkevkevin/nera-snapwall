@@ -6,10 +6,10 @@ export function adjacentCarouselPhoto(photos, anchorId, offset) {
 }
 
 export function carouselGeometry(width, height) {
-  const size = Math.max(1, Math.min(width <= 700 ? 280 : 340, width * (width <= 700 ? .72 : .26), height * .78));
+  const size = Math.max(1, Math.min(width <= 700 ? 280 : 340, width * (width <= 700 ? .72 : .26), height * .78 * 16 / 9));
   const gap = Math.max(12, Math.min(28, width * .018));
   const step = size + gap;
-  return { size, gap, step, slots: Math.ceil(width / step) + 3, speed: width <= 700 ? 24 : 36 };
+  return { size, height: size * 9 / 16, gap, step, slots: Math.ceil(width / step) + 3, speed: width <= 700 ? 24 : 36 };
 }
 
 // Keep the track inside one tile's travel. Recycling happens off-screen, so the
@@ -25,7 +25,7 @@ export function createPhotoCarousel(viewport, { reducedMotion = false } = {}) {
   let paused = false, destroyed = false;
   viewport.classList.remove('manual-carousel');
   viewport.tabIndex = -1;
-  viewport.setAttribute('aria-label', 'Square photo carousel moving left to right');
+  viewport.setAttribute('aria-label', '16:9 photo carousel moving left to right');
 
   function clearTrack() { while (track.firstChild) track.removeChild(track.firstChild); }
 
@@ -60,6 +60,7 @@ export function createPhotoCarousel(viewport, { reducedMotion = false } = {}) {
     geometry = carouselGeometry(width, height);
     if (oldStep) offset = offset / oldStep * geometry.step;
     viewport.style.setProperty('--carousel-size', `${geometry.size}px`);
+    viewport.style.setProperty('--carousel-height', `${geometry.height}px`);
     viewport.style.setProperty('--carousel-gap', `${geometry.gap}px`);
     fillTiles();
   }
